@@ -153,6 +153,111 @@ SOURATES.push(
     histoire: "Ce sont les deux derniers versets de la longue sourate Al-Baqara. Le Prophète ﷺ a dit que celui qui les récite pendant la nuit, ils lui suffisent. Ils se terminent par une très belle prière : on demande à Allah de nous pardonner et de ne pas nous charger plus que ce que nous pouvons porter.",
     lecon: 'Les réciter chaque soir, avant de dormir.' }
 );
+// --- Douas du soir : versions « du soir » des douas qui changent ---
+const DOUAS_SOIR = {
+  0: ['أمسينا على فطرة الإسلام وعلى كلمة الإخلاص وعلى دين نبينا محمد صلى الله عليه وسلم وعلى ملة أبينا إبراهيم حنيفاً مسلماً وما كان من المشركين',
+      "Amsaynâ 'alâ fitrati l-islâm, wa 'alâ kalimati l-ikhlâs, wa 'alâ dîni nabiyyinâ Muhammadin sallallâhu 'alayhi wa sallam, wa 'alâ millati abînâ Ibrâhîma hanîfan musliman wa mâ kâna mina l-mushrikîn.",
+      "Nous voici au soir dans la nature saine de l'islam, sur la parole du monothéisme pur, sur la religion de notre Prophète Muhammad ﷺ et sur la voie de notre père Ibrâhîm, croyant sincère et soumis à Allah, qui n'était pas du nombre des associateurs."],
+  7: ['اللهم ما أمسى بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك، فلك الحمد ولك الشكر',
+      "Allâhumma mâ amsâ bî min ni'matin aw bi-ahadin min khalqika fa-minka wahdaka lâ sharîka lak, fa-laka l-hamdu wa laka sh-shukr.",
+      "Ô Allah, tout bienfait que moi-même ou l'une de Tes créatures avons reçu ce soir vient de Toi seul, sans associé. À Toi la louange et à Toi la reconnaissance."],
+  9: ['أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير. رب أسألك خير ما في هذه الليلة وخير ما بعدها، وأعوذ بك من شر ما في هذه الليلة وشر ما بعدها، رب أعوذ بك من الكسل وسوء الكبر، رب أعوذ بك من عذاب في النار وعذاب في القبر',
+      "Amsaynâ wa amsâ l-mulku lillâh, wa l-hamdu lillâh, lâ ilâha illa llâhu wahdahû lâ sharîka lah, lahu l-mulku wa lahu l-hamdu wa huwa 'alâ kulli shay'in qadîr. Rabbi as'aluka khayra mâ fî hâdhihi l-laylati wa khayra mâ ba'dahâ, wa a'ûdhu bika min sharri mâ fî hâdhihi l-laylati wa sharri mâ ba'dahâ. Rabbi a'ûdhu bika mina l-kasali wa sû'i l-kibar. Rabbi a'ûdhu bika min 'adhâbin fi n-nâri wa 'adhâbin fi l-qabr.",
+      "Nous voici au soir, et le royaume appartient à Allah. Louange à Allah. Il n'y a de divinité qu'Allah, Seul, sans associé ; à Lui la royauté, à Lui la louange, et Il est capable de toute chose. Seigneur, je Te demande le bien de cette nuit et de ce qui suit, et je cherche refuge auprès de Toi contre le mal de cette nuit et de ce qui suit. Seigneur, je cherche refuge auprès de Toi contre la paresse et les difficultés de la vieillesse. Seigneur, je cherche refuge auprès de Toi contre le châtiment du Feu et de la tombe."],
+  11: ['اللهم إني أمسيت أشهدك وأشهد حملة عرشك وملائكتك وجميع خلقك أنك أنت الله لا إله إلا أنت وحدك لا شريك لك، وأن محمداً عبدك ورسولك',
+      "Allâhumma innî amsaytu ush-hiduka wa ush-hidu hamalata 'arshik, wa malâ'ikataka wa jamî'a khalqik, annaka anta llâhu lâ ilâha illâ anta wahdaka lâ sharîka lak, wa anna Muhammadan 'abduka wa rasûluk.",
+      "Ô Allah, ce soir je Te prends à témoin, ainsi que les porteurs de Ton Trône, Tes anges et toutes Tes créatures, que Tu es Allah, qu'il n'y a de divinité que Toi, Seul, sans associé, et que Muhammad est Ton serviteur et Ton messager."]
+};
+// --- Douas du quotidien (Hisn al-Muslim) : [situation, arabe, phonétique, français, enregistrement] ---
+const QUOTIDIEN = [
+  ['Au réveil', 'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا، وَإِلَيْهِ النُّشُورُ', "Al-hamdu lillâhi lladhî ahyânâ ba'da mâ amâtanâ, wa ilayhi n-nushûr.", "Louange à Allah qui nous a rendu la vie après nous avoir fait mourir (le sommeil), et c'est vers Lui que sera la résurrection.", 1],
+  ['Avant de dormir', 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا', 'Bismika llâhumma amûtu wa ahyâ.', "C'est en Ton nom, ô Allah, que je meurs et que je vis. (On récite aussi Âyat al-Kursî et les trois dernières sourates.)", 105],
+  ['En s\'habillant', 'الْحَمْدُ لِلَّهِ الَّذِي كَسَانِي هَذَا الثَّوْبَ وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ', "Al-hamdu lillâhi lladhî kasânî hâdha th-thawba wa razaqanîhi min ghayri hawlin minnî wa lâ quwwah.", "Louange à Allah qui m'a habillé de ce vêtement et me l'a donné, sans force ni pouvoir de ma part.", 5],
+  ['En entrant aux toilettes', 'بِسْمِ اللَّهِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ', "Bismillâh. Allâhumma innî a'ûdhu bika mina l-khubuthi wa l-khabâ'ith.", "Au nom d'Allah. Ô Allah, je cherche refuge auprès de Toi contre les démons, mâles et femelles. (On entre du pied gauche.)", 10],
+  ['En sortant des toilettes', 'غُفْرَانَكَ', 'Ghufrânak.', "Je Te demande pardon. (On sort du pied droit.)", 11],
+  ['Avant les ablutions', 'بِسْمِ اللَّهِ', 'Bismillâh.', "Au nom d'Allah.", 12],
+  ['Après les ablutions', 'أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ', "Ach-hadu an lâ ilâha illa llâhu wahdahû lâ sharîka lah, wa ach-hadu anna Muhammadan 'abduhû wa rasûluh.", "J'atteste qu'il n'y a de divinité qu'Allah, Seul, sans associé, et j'atteste que Muhammad est Son serviteur et Son messager.", 13],
+  ['En sortant de la maison', 'بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', "Bismillâh, tawakkaltu 'ala llâh, wa lâ hawla wa lâ quwwata illâ billâh.", "Au nom d'Allah, je place ma confiance en Allah, et il n'y a de force ni de puissance qu'en Allah.", 16],
+  ['En entrant à la maison', 'بِسْمِ اللَّهِ وَلَجْنَا، وَبِسْمِ اللَّهِ خَرَجْنَا، وَعَلَى اللَّهِ رَبِّنَا تَوَكَّلْنَا', "Bismillâhi walajnâ, wa bismillâhi kharajnâ, wa 'ala llâhi rabbinâ tawakkalnâ.", "Au nom d'Allah nous entrons, au nom d'Allah nous sortons, et en Allah notre Seigneur nous plaçons notre confiance. (Puis on salue sa famille : « As-salâmu ‘alaykum ».)", 18],
+  ['En entrant à la mosquée', 'بِسْمِ اللَّهِ، وَالصَّلَاةُ وَالسَّلَامُ عَلَى رَسُولِ اللَّهِ، اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ', "Bismillâh, wa s-salâtu wa s-salâmu 'alâ rasûli llâh. Allâhumma ftah lî abwâba rahmatik.", "Au nom d'Allah, que la prière et la paix soient sur le Messager d'Allah. Ô Allah, ouvre-moi les portes de Ta miséricorde. (On entre du pied droit.)", 20],
+  ['En sortant de la mosquée', 'بِسْمِ اللَّهِ، وَالصَّلَاةُ وَالسَّلَامُ عَلَى رَسُولِ اللَّهِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ', "Bismillâh, wa s-salâtu wa s-salâmu 'alâ rasûli llâh. Allâhumma innî as'aluka min fadlik.", "Au nom d'Allah, que la prière et la paix soient sur le Messager d'Allah. Ô Allah, je Te demande de Ta grâce. (On sort du pied gauche.)", 21],
+  ['Avant de manger', 'بِسْمِ اللَّهِ', "Bismillâh. (Si on a oublié : Bismillâhi awwalahû wa âkhirah.)", "Au nom d'Allah. (Si on a oublié au début : « Au nom d'Allah, au début et à la fin ».)", 0],
+  ['Après avoir mangé', 'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا، وَرَزَقَنِيهِ، مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ', "Al-hamdu lillâhi lladhî at'amanî hâdhâ, wa razaqanîhi, min ghayri hawlin minnî wa lâ quwwah.", "Louange à Allah qui m'a nourri de ceci et me l'a donné, sans force ni pouvoir de ma part.", 180],
+  ['À la rupture du jeûne', 'ذَهَبَ الظَّمَأُ، وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ', "Dhahaba z-zama'u, wa btallati l-'urûqu, wa thabata l-ajru in shâ'a llâh.", "La soif est partie, les veines sont humidifiées, et la récompense est acquise, si Allah le veut.", 176],
+  ['Quand on éternue', 'الْحَمْدُ لِلَّهِ — يَرْحَمُكَ اللَّهُ — يَهْدِيكُمُ اللَّهُ وَيُصْلِحُ بَالَكُمْ', "Celui qui éternue : Al-hamdu lillâh. Celui qui l'entend : Yarhamuka llâh. Puis le premier répond : Yahdîkumu llâhu wa yuslihu bâlakum.", "Louange à Allah. — Qu'Allah te fasse miséricorde. — Qu'Allah vous guide et améliore votre état.", 0],
+  ['En montant en voiture', 'بِسْمِ اللَّهِ، وَالْحَمْدُ لِلَّهِ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ', "Bismillâh, wa l-hamdu lillâh. Subhâna lladhî sakhkhara lanâ hâdhâ wa mâ kunnâ lahû muqrinîn, wa innâ ilâ rabbinâ la-munqalibûn.", "Au nom d'Allah, louange à Allah. Gloire à Celui qui a mis ceci à notre service alors que nous n'en étions pas capables, et c'est vers notre Seigneur que nous retournerons.", 206],
+  ['Quand il pleut', 'اللَّهُمَّ صَيِّبًا نَافِعًا', "Allâhumma sayyiban nâfi'â.", "Ô Allah, fais que ce soit une pluie bienfaisante.", 172],
+  ['Quand on est en colère', 'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ', "A'ûdhu billâhi mina sh-shaytâni r-rajîm.", "Je cherche refuge auprès d'Allah contre Shaytân le maudit.", 193],
+  ['Pour remercier quelqu\'un', 'جَزَاكَ اللَّهُ خَيْرًا', 'Jazâka llâhu khayran.', "Qu'Allah te récompense par le bien.", 198]
+];
+
+// --- Quiz des histoires (par identifiant) et des leçons de tajwid ---
+const QUIZ_H = {
+  h0: [['Pourquoi le chameau pleurait-il ?', ['Il était perdu', 'Il avait faim et on le fatiguait trop', 'Il avait peur'], 1, 'Il se plaignait d\'avoir faim et d\'être trop fatigué.'], ['Qu\'a fait le Prophète ﷺ ?', ['Il l\'a caressé et a conseillé son maître', 'Il l\'a acheté', 'Il l\'a laissé partir'], 0, 'Il l\'a caressé, puis a demandé au jeune homme de bien le traiter.']],
+  h1: [['Pourquoi le tronc a-t-il gémi ?', ['Il était cassé', 'Le Prophète ﷺ ne s\'appuyait plus sur lui', 'Le vent soufflait'], 1, 'Le Prophète ﷺ s\'appuyait désormais sur le minbar.'], ['Qu\'a fait le Prophète ﷺ ?', ['Il l\'a coupé', 'Il l\'a serré contre lui', 'Il l\'a ignoré'], 1, 'Il l\'a serré contre lui jusqu\'à ce qu\'il se calme.']],
+  h2: [['Qui accompagnait le Prophète ﷺ dans la grotte ?', ['‘Umar', 'Abû Bakr', 'Bilâl'], 1, 'Son ami Abû Bakr (dans la grotte de Thawr).'], ['Qu\'a dit le Prophète ﷺ à Abû Bakr ?', ['« Cours ! »', '« Ne t\'inquiète pas, Allah est avec nous »', '« Cache-toi »'], 1, '« Ne t\'inquiète pas, Allah est avec nous. »']],
+  h3: [['Que répétait Bilâl quand on le faisait souffrir ?', ['« Ahad, Ahad »', '« Allâhu akbar »', '« Subhâna llâh »'], 0, '« Ahad, Ahad » : Allah est Unique.'], ['Qui a libéré Bilâl ?', ['‘Umar', '‘Uthmân', 'Abû Bakr'], 2, 'Abû Bakr l\'a acheté et libéré.']],
+  h4: [['Combien d\'années Anas a-t-il servi le Prophète ﷺ ?', ['2 ans', '10 ans', '20 ans'], 1, 'Pendant 10 ans.'], ['Le Prophète ﷺ lui a-t-il dit « ouf » ?', ['Oui, souvent', 'Une seule fois', 'Jamais'], 2, 'Jamais : il était toujours patient et doux.']],
+  h5: [['Qu\'a acheté ‘Uthmân ?', ['Un puits', 'Un jardin', 'Un cheval'], 0, 'Le puits de Rûma.'], ['Qu\'en a-t-il fait ?', ['Il l\'a revendu', 'Il l\'a offert gratuitement à tous', 'Il l\'a gardé pour lui'], 1, 'Il l\'a offert gratuitement à tout le monde.']],
+  h6: [['Où a dormi ‘Alî la nuit de l\'Hégire ?', ['Dans la grotte', 'Dans le lit du Prophète ﷺ', 'À la mosquée'], 1, 'Dans le lit du Prophète ﷺ, sous sa couverture.'], ['Qu\'a-t-il rendu le lendemain ?', ['Les objets confiés au Prophète ﷺ', 'Un cheval', 'Rien'], 0, 'Les objets que les gens avaient confiés au Prophète ﷺ.']],
+  h7: [['Qui a été la première à croire au Prophète ﷺ ?', ['Fâtima', '‘Âïcha', 'Khadîja'], 2, 'Khadîja.'], ['D\'où revenait le Prophète ﷺ tout tremblant ?', ['De la grotte de Hirâ', 'Du marché', 'De Tâ’if'], 0, 'De la grotte de Hirâ, après la visite de Jibrîl.']],
+  h8: [['Quelle sourate a touché le cœur de ‘Umar ?', ['Al-Fâtiha', 'Tâ-Hâ', 'Al-Ikhlâs'], 1, 'La sourate Tâ-Hâ, chez sa sœur.'], ['Chez qui ‘Umar a-t-il entendu le Coran ?', ['Chez sa sœur', 'Chez Abû Bakr', 'À la Kaaba'], 0, 'Chez sa propre sœur.']],
+  h9: [['Qui a avalé le prophète Yûnus ?', ['Un requin', 'Une baleine', 'Un crocodile'], 1, 'Une énorme baleine.'], ['Qu\'a fait Yûnus dans le ventre de la baleine ?', ['Il a dormi', 'Il a prié Allah', 'Il a crié'], 1, 'Il a prié : « Lâ ilâha illâ Anta, Subhânaka… »']],
+  h10: [['Qu\'a ordonné Allah au feu ?', ['De s\'éteindre', 'D\'être fraîcheur et paix pour Ibrâhîm', 'De grandir'], 1, '« Ô feu, sois fraîcheur et paix pour Ibrâhîm ! »'], ['Pourquoi a-t-on jeté Ibrâhîm dans le feu ?', ['Il avait volé', 'Il disait que les idoles ne peuvent rien', 'Il avait menti'], 1, 'Il montrait que les idoles ne peuvent rien faire.']],
+  h11: [['Avec quoi Mûsâ a-t-il frappé la mer ?', ['Son bâton', 'Sa main', 'Une pierre'], 0, 'Avec son bâton, sur l\'ordre d\'Allah.'], ['Qui poursuivait Mûsâ et son peuple ?', ['Abraha', 'Pharaon', 'Jâlût'], 1, 'Pharaon et son armée.']],
+  h12: [['Où les frères de Yûsuf l\'avaient-ils jeté ?', ['Dans la mer', 'Dans un puits', 'Dans le désert'], 1, 'Dans un puits.'], ['Qu\'a dit Yûsuf à ses frères à la fin ?', ['« Partez ! »', '« Aucun reproche contre vous aujourd\'hui »', '« Je vais vous punir »'], 1, 'Il leur a pardonné.']],
+  h13: [['Qui a été la première martyre de l\'islam ?', ['Sumayya', 'Khadîja', 'Asmâ’'], 0, 'Sumayya, la mère de ‘Ammâr.'], ['Que leur promettait le Prophète ﷺ ?', ['De l\'argent', 'Le Paradis', 'Une maison'], 1, '« Votre rendez-vous est le Paradis. »']],
+  h14: [['Comment vivait Mus‘ab avant l\'islam ?', ['Dans la pauvreté', 'Dans le luxe', 'Dans le désert'], 1, 'C\'était le jeune homme le plus élégant de La Mecque.'], ['Où le Prophète ﷺ l\'a-t-il envoyé ?', ['En Abyssinie', 'À Yathrib', 'Au Châm'], 1, 'À Yathrib, pour enseigner le Coran.']],
+  h15: [['Que veut dire « Abû Hurayra » ?', ['Le père du petit chat', 'Le père du lion', 'Le savant'], 0, 'Le père du petit chat.'], ['Pourquoi est-il célèbre ?', ['Il était très riche', 'Il a transmis le plus de hadiths', 'Il était roi'], 1, 'C\'est le compagnon qui a transmis le plus de hadiths.']],
+  h16: [['D\'où venait Salmân ?', ['De Perse', 'D\'Égypte', 'D\'Abyssinie'], 0, 'De Perse.'], ['Comment a-t-il été libéré ?', ['Il s\'est enfui', 'On a planté des palmiers avec lui', 'Il a gagné une course'], 1, 'Le Prophète ﷺ et les compagnons ont planté des palmiers avec lui.']],
+  h17: [['Que contenait la marmite de la mère ?', ['De la soupe', 'De l\'eau et des pierres', 'Du riz'], 1, 'De l\'eau et des pierres, pour calmer les enfants.'], ['Qui a porté le sac de farine ?', ['Le serviteur', '‘Umar lui-même', 'La maman'], 1, '‘Umar l\'a porté lui-même sur son dos.']],
+  h18: [['Que veut dire « Dhû n-Nûrayn » ?', ['Celui aux deux lumières', 'Le généreux', 'Le courageux'], 0, 'Celui aux deux lumières : il a épousé deux filles du Prophète ﷺ.'], ['Pour quelle expédition ‘Uthmân a-t-il beaucoup donné ?', ['Badr', 'Tabûk', 'Uhud'], 1, 'Pour l\'expédition de Tabûk.']],
+  h19: [['Pourquoi Asmâ’ est-elle « celle aux deux ceintures » ?', ['Elle avait deux robes', 'Elle a coupé sa ceinture en deux pour attacher le sac', 'Elle était riche'], 1, 'Elle a déchiré sa ceinture pour attacher les provisions.'], ['Qui était son père ?', ['‘Umar', 'Abû Bakr', '‘Alî'], 1, 'Abû Bakr.']],
+  h20: [['Quelle sourate Ibn Mas‘ûd a-t-il récitée près de la Kaaba ?', ['Ar-Rahmân', 'Al-Kahf', 'Yâ-Sîn'], 0, 'La sourate Ar-Rahmân.'], ['Quel était son métier quand il était jeune ?', ['Marchand', 'Berger', 'Forgeron'], 1, 'Il était berger.']],
+  h21: [['Quel surnom le Prophète ﷺ a-t-il donné à Khâlid ?', ['L\'épée d\'Allah', 'Le lion d\'Allah', 'Le véridique'], 0, 'Sayf Allah : l\'épée d\'Allah.'], ['À quelle bataille a-t-il sauvé l\'armée ?', ['Badr', 'Mu’ta', 'Le Fossé'], 1, 'À la bataille de Mu’ta.']],
+  h22: [['Qui a refusé de se prosterner devant Âdam ?', ['Jibrîl', 'Iblîs', 'Mîkâ’îl'], 1, 'Iblîs, par orgueil.'], ['Qu\'ont fait Âdam et Hawwâ’ après leur erreur ?', ['Ils se sont repentis', 'Ils se sont cachés', 'Ils ont accusé Iblîs'], 0, 'Ils se sont repentis, et Allah leur a pardonné.']],
+  h23: [['Combien d\'années Nûh a-t-il appelé son peuple ?', ['40 ans', '100 ans', '950 ans'], 2, 'Pendant 950 ans.'], ['Où l\'arche s\'est-elle posée ?', ['Sur le mont Al-Jûdî', 'Sur le mont Sinaï', 'À La Mecque'], 0, 'Sur le mont Al-Jûdî.']],
+  h24: [['Comment était le peuple de ‘Âd ?', ['Petit et faible', 'Grand, fort et orgueilleux', 'Très pauvre'], 1, 'Très grand et très fort, mais orgueilleux.'], ['Qu\'est-il arrivé avec le nuage ?', ['Il a plu', 'C\'était un vent violent', 'Rien'], 1, 'C\'était un vent glacial et violent.']],
+  h25: [['Quel miracle a reçu le peuple de Sâlih ?', ['Une chamelle', 'Une baleine', 'Un bâton'], 0, 'Une chamelle extraordinaire.'], ['Combien de jours avant la punition ?', ['1 jour', '3 jours', '7 jours'], 1, 'Trois jours.']],
+  h26: [['Combien de fois Hâjar a-t-elle couru entre Safâ et Marwa ?', ['3', '7', '10'], 1, 'Sept fois.'], ['Quelle eau a jailli près d\'Ismâ‘îl ?', ['Zamzam', 'Al-Kawthar', 'Le Nil'], 0, 'L\'eau de Zamzam.']],
+  h27: [['Où la mère de Mûsâ l\'a-t-elle déposé ?', ['Dans un coffre sur le fleuve', 'Dans une grotte', 'Chez un voisin'], 0, 'Dans un coffre sur le Nil.'], ['Qui a adopté le bébé au palais ?', ['Âsiya, la femme de Pharaon', 'Maryam', 'Hâjar'], 0, 'Âsiya, la femme de Pharaon.']],
+  h28: [['Quel animal a parlé à ses sœurs ?', ['Une abeille', 'Une fourmi', 'Une huppe'], 1, 'Une fourmi.'], ['Qu\'a fait Sulaymân en l\'entendant ?', ['Il s\'est fâché', 'Il a souri et remercié Allah', 'Il a continué sa route'], 1, 'Il a souri et remercié Allah.']],
+  h29: [['Qui Dâwûd a-t-il vaincu ?', ['Pharaon', 'Jâlût', 'Abraha'], 1, 'Le géant Jâlût.'], ['Qu\'a donné Allah à Dâwûd ensuite ?', ['La royauté et la sagesse', 'Un trésor', 'Une arche'], 0, 'La royauté, la sagesse et une belle voix.']],
+  h30: [['Quelle qualité est célèbre chez Ayyûb ?', ['La patience', 'La force', 'La vitesse'], 0, 'La patience dans l\'épreuve.'], ['Qu\'a-t-il fait pour guérir ?', ['Frapper le sol du pied', 'Boire du miel', 'Partir en voyage'], 0, 'Il a frappé le sol, et une eau fraîche a jailli.']],
+  h31: [['Qu\'a fait ‘Îsâ bébé ?', ['Il a marché', 'Il a parlé depuis son berceau', 'Il a écrit'], 1, 'Il a parlé depuis son berceau.'], ['Qu\'est-il arrivé à ‘Îsâ à la fin ?', ['Il a été crucifié', 'Allah l\'a élevé vers Lui', 'Il est parti en voyage'], 1, 'Ils ne l\'ont ni tué ni crucifié : Allah l\'a élevé vers Lui.']]
+};
+const QUIZ_T = [
+  [['Combien y a-t-il de grandes zones de sortie ?', ['3', '5', '7'], 1, 'Il y a 5 grandes zones.'], ['D\'où sortent ء ه ع ح غ خ ?', ['De la gorge', 'Des lèvres', 'Du nez'], 0, 'De la gorge (al-halq).'], ['D\'où sort la ghunna ?', ['De la langue', 'De la gorge', 'De la cavité nasale'], 2, 'De la cavité nasale (al-khayshûm).']],
+  [['Devant ب, le nûn sâkin devient…', ['ل', 'م', 'ي'], 1, 'C\'est l\'iqlâb : il devient م.'], ['Quelle règle dans « مِنْ خَوْفٍ » ?', ['Izhâr', 'Ikhfâ', 'Idghâm'], 0, 'خ est une lettre de la gorge : izhâr.'], ['Combien de lettres pour l\'ikhfâ ?', ['6', '4', '15'], 2, 'Les 15 lettres restantes.']],
+  [['Devant ب, le mîm sâkin fait…', ['Un ikhfâ shafawî', 'Un izhâr shafawî', 'Un iqlâb'], 0, 'Ikhfâ shafawî, avec ghunna.'], ['Quelle règle dans « أَلَمْ تَرَ » ?', ['Idghâm', 'Izhâr shafawî', 'Ghunna'], 1, 'Le م est suivi d\'un ت : izhâr shafawî.'], ['Que se passe-t-il quand مْ est suivi d\'un م ?', ['Les deux se fondent avec ghunna', 'On lit très fort', 'Le م disparaît sans son'], 0, 'Idghâm shafawî, avec ghunna.']],
+  [['Combien de temps dure la ghunna ?', ['1 temps', '2 temps', '4 temps'], 1, '2 temps.'], ['Quelles lettres avec chadda ont toujours une ghunna ?', ['ن et م', 'ق et ط', 'ل et ر'], 0, 'نّ et مّ.'], ['Dans « إِنَّ », où est la ghunna ?', ['Sur le nn', 'Sur le alif', 'Il n\'y en a pas'], 0, 'Sur le nn avec chadda.']],
+  [['Quelles sont les lettres de la qalqala ?', ['قطب جد', 'يرملون', 'ابغ حجك'], 0, 'قطب جد : ق ط ب ج د.'], ['Quand fait-on la qalqala ?', ['Toujours', 'Quand la lettre est sans voyelle ou à l\'arrêt', 'Seulement au début'], 1, 'Quand la lettre est sâkina ou qu\'on s\'arrête dessus.'], ['Dans « لَمْ يَلِدْ », quelle lettre rebondit ?', ['ل', 'ي', 'د'], 2, 'Le د, sans voyelle à la fin.']],
+  [['Dans « الشَّمْس », le ل se prononce-t-il ?', ['Oui', 'Non'], 1, 'Non : c\'est un lâm solaire.'], ['« الْقَمَر » a un lâm…', ['Lunaire', 'Solaire'], 0, 'Lunaire : on prononce le ل.'], ['Et « النَّاسِ » ?', ['Lunaire', 'Solaire'], 1, 'Solaire : le ن est doublé.']],
+  [['Combien de temps dure le madd naturel ?', ['2 temps', '6 temps', '1 temps'], 0, '2 temps.'], ['Quelles sont les lettres du madd ?', ['ب ت ث', 'ا و ي', 'ق ط ب'], 1, 'ا و ي.'], ['De quelle zone sortent-elles ?', ['La gorge', 'Le vide de la bouche (al-jawf)', 'Les lèvres'], 1, 'D\'al-jawf, le vide de la bouche et de la gorge.']]
+];
+
+// --- Nouvelles sourates : juz 28 et sourates souvent apprises ---
+SOURATES.push(
+  ...[
+    [58, 'Al-Mujâdila', 'المجادلة', 'La Discussion', 22, 'maison', "Une femme, Khawla bint Tha‘laba, est venue se plaindre au Prophète ﷺ : son mari l'avait rejetée avec une ancienne formule injuste. Allah a entendu sa plainte depuis au-dessus des cieux et a révélé le début de cette sourate pour protéger les épouses.", 'Allah entend tous ceux qui se plaignent à Lui.'],
+    [59, 'Al-Hashr', 'الحشر', "L'Exode", 24, 'palmier', "Elle parle d'une tribu de Médine qui avait trahi son pacte avec les musulmans et a dû quitter la ville. Elle fait l'éloge des Ansâr, qui préféraient les Muhâjirûn à eux-mêmes, et se termine par de magnifiques noms d'Allah.", 'Préférer les autres à soi-même, comme les Ansâr.'],
+    [60, 'Al-Mumtahana', 'الممتحنة', "L'Éprouvée", 13, 'desert', "Elle rappelle l'exemple d'Ibrâhîm, et explique qu'on doit être bon et juste avec ceux qui ne nous combattent pas et ne nous chassent pas de nos maisons, même s'ils ne sont pas musulmans.", 'Être bon et juste avec tout le monde.'],
+    [61, 'As-Saff', 'الصف', 'Le Rang', 14, 'ciel', "Allah demande aux croyants : « Pourquoi dites-vous ce que vous ne faites pas ? » La sourate rappelle aussi que ‘Îsâ a annoncé la venue d'un messager nommé Ahmad.", 'Faire ce que l\'on dit.'],
+    [62, 'Al-Jumu‘a', 'الجمعة', 'Le Vendredi', 11, 'kaaba', "Elle demande aux croyants de se rendre à la prière du vendredi dès l'appel et de laisser le commerce. Un jour, pendant le sermon, une caravane est arrivée et beaucoup sont sortis la voir : la sourate rappelle que ce qui est auprès d'Allah est meilleur.", 'Ne pas rater la prière du vendredi.'],
+    [63, 'Al-Munâfiqûn', 'المنافقون', 'Les Hypocrites', 11, 'nuit', "Elle décrit les hypocrites, qui se disaient musulmans tout en cachant autre chose dans leur cœur. Leur chef avait dit des paroles méchantes contre les croyants ; un jeune compagnon, Zayd ibn Arqam, l'a entendu et l'a rapporté.", 'Être le même à l\'intérieur et à l\'extérieur.'],
+    [64, 'At-Taghâbun', 'التغابن', 'La Grande Perte', 18, 'ciel', "Elle parle du Jour du Jugement, où l'on verra qui a vraiment gagné et qui a perdu. Elle rappelle qu'aucun malheur n'arrive sans la permission d'Allah, et que celui qui croit en Allah, Allah guide son cœur.", 'Accepter les épreuves avec confiance.'],
+    [65, 'At-Talâq', 'الطلاق', 'Le Divorce', 12, 'maison', "Elle donne des règles de justice pour protéger chacun quand des parents se séparent. On y trouve des versets très connus : « Celui qui craint Allah, Il lui donne une issue, et le nourrit d'où il ne s'attend pas. »", 'Allah donne une issue à celui qui Le craint.'],
+    [66, 'At-Tahrîm', 'التحريم', "L'Interdiction", 12, 'jardin', "Le Prophète ﷺ s'était interdit du miel pour faire plaisir à certaines de ses épouses ; Allah lui rappelle de ne pas s'interdire ce qui est permis. La sourate appelle au repentir sincère et cite Âsiya, la femme de Pharaon, et Maryam comme modèles de croyantes.", 'Se repentir sincèrement.']
+  ].map(([n, fr, ar, sens, v, scene, histoire, lecon]) => ({ n, sn: n, v0: 1, juz: 28, fr, ar, sens, v, lieu: D, quand: 'Période de Médine', scene, histoire, lecon })),
+  { n: 36, sn: 36, v0: 1, juz: 'autres', fr: 'Yâ-Sîn', ar: 'يس', sens: 'Yâ-Sîn', v: 83, lieu: M, quand: 'Période de La Mecque', scene: 'montagne',
+    histoire: "Elle raconte l'histoire d'une ville où des messagers avaient été envoyés. Un homme est arrivé en courant du bout de la ville pour dire à son peuple : « Suivez les messagers ! » Elle montre aussi les signes d'Allah : la terre morte qui revit, le soleil et la lune qui suivent chacun leur orbite.", lecon: 'Défendre la vérité avec courage.' },
+  { n: 55, sn: 55, v0: 1, juz: 'autres', fr: 'Ar-Rahmân', ar: 'الرحمن', sens: 'Le Tout Miséricordieux', v: 78, lieu: D, quand: 'Période de Médine', scene: 'jardin',
+    histoire: "Elle énumère les bienfaits d'Allah : le Coran, la parole, le soleil et la lune, les fruits, les deux mers, les perles… Après chaque bienfait revient la question : « Lequel donc des bienfaits de votre Seigneur nierez-vous ? », 31 fois en tout.", lecon: 'Compter les bienfaits d\'Allah et Le remercier.' },
+  { n: 56, sn: 56, v0: 1, juz: 'autres', fr: 'Al-Wâqi‘a', ar: 'الواقعة', sens: "L'Événement", v: 96, lieu: M, quand: 'Période de La Mecque', scene: 'ciel',
+    histoire: "Elle décrit le Jour du Jugement et les trois groupes de gens : les premiers, rapprochés d'Allah, les gens de la droite, heureux, et les gens de la gauche. Elle invite à réfléchir : qui fait pousser les graines, qui fait descendre la pluie, qui a créé le feu ?", lecon: 'Préparer son au-delà par de bonnes actions.' }
+);
+SOURATES.sort((a, b) => { const o = (s) => (s.juz === 28 ? 0 : s.juz === 29 ? 1 : s.juz === 30 ? 2 : 3); return o(a) - o(b); });
+
 const cle = (x) => (/^\d+$/.test(x) ? +x : x);
 
 const HISTOIRES = [
@@ -356,12 +461,24 @@ const svg = (k, s = 24, c = 'currentColor') => `<svg width="${s}" height="${s}" 
 const etoile = (s, on = true) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${on ? '#F5B83D' : '#DCE7DF'}" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg>`;
 const etoiles = (n, s = 16) => `<span class="etoiles" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 3">${[1,2,3].map((i) => etoile(s, i <= n)).join('')}</span>`;
 
-const CLE = 'coran-enfants-v1';
-let data = { prenom: '', notes: {}, lues: [], histo: [], sira: {}, derniere: 105 };
-try { const s = JSON.parse(localStorage.getItem(CLE)); if (s) data = { ...data, ...s }; } catch (e) {}
-const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(data)); } catch (e) {} };
+const CLE = 'coran-enfants-v1', CLE2 = 'coran-enfants-profils';
+const VIDE = () => ({ prenom: '', notes: {}, lues: [], histo: [], sira: {}, hadiths: [], quizH: {}, quizT: {}, journal: [], objectif: 5, derniere: 105 });
+let profils = { actif: 0, liste: [], code: '' };
+try {
+  const p = JSON.parse(localStorage.getItem(CLE2));
+  if (p && Array.isArray(p.liste) && p.liste.length) profils = { ...profils, ...p };
+  else { const s = JSON.parse(localStorage.getItem(CLE)); if (s) { profils.code = s.code || ''; delete s.code; profils.liste = [{ ...VIDE(), ...s }]; } }
+} catch (e) {}
+if (!profils.liste.length) profils.liste = [VIDE()];
+profils.liste = profils.liste.map((x) => ({ ...VIDE(), ...x }));
+if (!profils.liste[profils.actif]) profils.actif = 0;
+let data = profils.liste[profils.actif];
+const sauver = () => { profils.liste[profils.actif] = data; try { localStorage.setItem(CLE2, JSON.stringify(profils)); } catch (e) {} };
+function noter(k, l) { data.journal = [{ t: Date.now(), k, l }, ...(data.journal || [])].slice(0, 300); }
+function changerProfil(i) { sauver(); profils.actif = i; data = profils.liste[i]; sauver(); }
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const total = () => Object.values(data.notes).reduce((a, b) => a + b, 0) + data.lues.length + Object.keys(data.sira || {}).length + (data.hadiths || []).length;
+const totalDe = (d) => Object.values(d.notes).reduce((a, b) => a + b, 0) + d.lues.length + Object.keys(d.sira || {}).length + (d.hadiths || []).length + Object.keys(d.quizH || {}).length + Object.keys(d.quizT || {}).length;
+const total = () => totalDe(data);
 
 let etat = { vue: 'accueil', juz: 30, cat: 'comp', idx: 0, note: 0, fini: false, trad: true, cache: false, repete: false };
 // Vérification automatique de la récitation (reconnaissance vocale du navigateur)
@@ -470,7 +587,8 @@ function vAccueil() {
   const valides = Object.keys(data.notes).length;
   const pct = Math.round(valides / SOURATES.length * 100);
   const prenom = data.prenom ? esc(data.prenom) : 'petit lecteur';
-  return `<div class="top"><div style="flex:1"><div class="sub">As-salâmu ‘alaykum</div><h1>${prenom} !</h1></div>
+  const autres = profils.liste.length > 1 ? `<div class="tabs" role="group" aria-label="Qui lit ?" style="margin-bottom:12px">${profils.liste.map((p, i) => `<button data-profil="${i}" aria-pressed="${i === profils.actif}">${esc(p.prenom || 'Enfant ' + (i + 1))}</button>`).join('')}</div>` : '';
+  return autres + `<div class="top"><div style="flex:1"><div class="sub">As-salâmu ‘alaykum</div><h1>${prenom} !</h1></div>
     <div style="display:flex;align-items:center;gap:6px;background:#FFF3D6;border-radius:999px;padding:8px 14px;font-weight:800;color:#7A4F00">${etoile(20)}<span>${total()}</span></div></div>
   <button data-go="fiche" data-n="${d.n}" style="width:100%;text-align:left;border:0;background:var(--vert);color:#fff;border-radius:26px;padding:20px;position:relative;overflow:hidden">
     <svg width="150" height="110" viewBox="0 0 150 110" aria-hidden="true" style="position:absolute;right:-6px;bottom:-6px"><ellipse cx="80" cy="70" rx="46" ry="30" fill="#2E7562"/><circle cx="122" cy="52" r="20" fill="#2E7562"/><rect x="50" y="88" width="12" height="20" rx="4" fill="#2E7562"/><rect x="92" y="88" width="12" height="20" rx="4" fill="#2E7562"/></svg>
@@ -482,9 +600,9 @@ function vAccueil() {
   </button>
   <h2>Que veux-tu faire ?</h2>
   <div class="grid2">
-    <button data-go="sourates" class="card" style="border:0;text-align:left;min-height:120px">${svg('sourates', 30, '#1F5A4A')}<div style="font-weight:800;font-size:18px;margin-top:6px">Mes sourates</div><div class="sub">Juz 29, 30 et plus</div></button>
+    <button data-go="sourates" class="card" style="border:0;text-align:left;min-height:120px">${svg('sourates', 30, '#1F5A4A')}<div style="font-weight:800;font-size:18px;margin-top:6px">Mes sourates</div><div class="sub">Juz 28, 29, 30 et plus</div></button>
     <button data-go="histoires" class="card" style="border:0;text-align:left;min-height:120px">${svg('livre', 30, '#1F5A4A')}<div style="font-weight:800;font-size:18px;margin-top:6px">Belles histoires</div><div class="sub">${HISTOIRES.length} histoires</div></button>
-    <button data-go="douas" class="card" style="border:0;text-align:left;min-height:120px">${svg('soleil', 30, '#1F5A4A')}<div style="font-weight:800;font-size:18px;margin-top:6px">Douas du matin</div><div class="sub">${DOUAS.length + 1} invocations</div></button>
+    <button data-go="douas" class="card" style="border:0;text-align:left;min-height:120px">${svg('soleil', 30, '#1F5A4A')}<div style="font-weight:800;font-size:18px;margin-top:6px">Douas</div><div class="sub">Matin, soir et quotidien</div></button>
     <button data-go="bases" class="card" style="border:0;text-align:left;min-height:120px">${svg('maison', 30, '#B7791F')}<div style="font-weight:800;font-size:18px;margin-top:6px">Les bases</div><div class="sub">5 piliers et les fêtes</div></button>
     <button data-go="tajwid" class="card" style="border:0;text-align:left;min-height:120px">${svg('sourates', 30, '#7B4FB5')}<div style="font-weight:800;font-size:18px;margin-top:6px">Tajwid</div><div class="sub">${LECONS.length} leçons</div></button>
     <button data-go="sira" class="card" style="border:0;text-align:left;min-height:120px">${svg('lune', 30, '#1F5A4A')}<div style="font-weight:800;font-size:18px;margin-top:6px">La Sîra</div><div class="sub">${SIRA.length} chapitres et quiz</div></button>
@@ -498,7 +616,7 @@ function vSourates() {
   const liste = SOURATES.filter((s) => s.juz === etat.juz);
   return haut('Mes sourates', 'Fiches animées') + `
   <button data-go="tajwid" class="card" style="border:0;text-align:left;width:100%;margin-bottom:10px;display:flex;align-items:center;gap:12px;background:#ECE3F7">${svg('bulle', 28, '#7B4FB5')}<span style="flex:1"><b>Leçons de tajwid</b><br><span class="sub">Points de sortie des lettres et règles</span></span>${svg('droite', 20, '#4A5C55')}</button>
-  <div class="tabs" role="group" aria-label="Choisir le juz"><button data-juz="29" aria-pressed="${etat.juz === 29}">Juz 29</button><button data-juz="30" aria-pressed="${etat.juz === 30}">Juz 30</button><button data-juz="autres" aria-pressed="${etat.juz === 'autres'}">Autres</button></div>
+  <div class="tabs" role="group" aria-label="Choisir le juz"><button data-juz="28" aria-pressed="${etat.juz === 28}">Juz 28</button><button data-juz="29" aria-pressed="${etat.juz === 29}">Juz 29</button><button data-juz="30" aria-pressed="${etat.juz === 30}">Juz 30</button><button data-juz="autres" aria-pressed="${etat.juz === 'autres'}">Autres</button></div>
   ${liste.map((s) => `<button class="ligne" data-go="fiche" data-n="${s.n}"><span class="num" style="background:${s.lieu === D ? '#D6E6FA' : '#FFE7B3'}">${s.badge ?? s.n}</span>
     <span style="flex:1"><span style="display:block;font-weight:700;line-height:1.2">${s.fr}</span><span class="sub" style="font-weight:500">${s.sens} · ${s.v} versets</span>${data.notes[s.n] ? '<br>' + etoiles(data.notes[s.n], 14) : ''}</span>
     <span class="ar" style="font-size:21px;color:#1F5A4A" lang="ar">${s.ar}</span></button>`).join('')}`;
@@ -576,7 +694,7 @@ function vRecit() {
     <div style="font-weight:600">Le parent a écouté : il choisit les étoiles et tape son code.</div>
     <div class="choix" role="group" aria-label="Note du parent">${[2,3].map((i) => `<button data-note="${i}" aria-pressed="${etat.note === i}" aria-label="${i} étoiles">${etoiles(i, 22)}</button>`).join('')}</div>
     <div class="sub" style="text-align:center;margin:-6px 0 10px">2 : presque parfait · 3 : parfait</div>
-    ${data.code ? `<label for="pin" style="font-weight:700">Code parent</label>
+    ${profils.code ? `<label for="pin" style="font-weight:700">Code parent</label>
     <input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 chiffres" style="margin:6px 0 10px">
     <div id="pinmsg" class="sub" style="color:#A2441A;min-height:20px"></div>
     <button class="big" data-valider style="width:100%;opacity:${etat.note ? 1 : .5}" ${etat.note ? '' : 'disabled'}>Valider avec le parent</button>`
@@ -608,27 +726,63 @@ function vHistoire() {
       <button class="big" data-lue="${h.id}" style="flex:1" ${lue ? 'disabled' : ''}>${lue ? etoile(22) + 'Histoire lue' : 'J\'ai lu l\'histoire'}</button>
       <button class="big alt" data-go="histoire" data-h="${HISTOIRES[(i + 1) % N].id}" aria-label="Histoire suivante" style="width:58px;padding:0">${svg('droite', 22)}</button>
     </div>
+    ${QUIZ_H[h.id] ? `<button class="big alt" data-go="quiz" data-qt="h" data-h="${h.id}" style="width:100%">${svg('quiz', 22)}Quiz de l'histoire${data.quizH[h.id] ? ' · ' + etoile(18) + ' réussi' : ''}</button>` : ''}
   </div>`;
 }
 
+const DEBUT_SEMAINE = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); };
+const BADGES = [
+  ['Première étoile', (d) => totalDe(d) >= 1], ['10 étoiles', (d) => totalDe(d) >= 10], ['50 étoiles', (d) => totalDe(d) >= 50], ['100 étoiles', (d) => totalDe(d) >= 100],
+  ['Juz ‘Amma réussi', (d) => SOURATES.filter((s) => s.juz === 30).every((s) => d.notes[s.n])],
+  ['Juz Tabârak réussi', (d) => SOURATES.filter((s) => s.juz === 29).every((s) => d.notes[s.n])],
+  ['Les 3 protectrices', (d) => [112, 113, 114].every((n) => d.notes[n])],
+  ['Âyat al-Kursî', (d) => !!d.notes.kursi], ['Al-Kahf', (d) => !!d.notes[18]],
+  ['Lecteur', (d) => d.lues.length >= 10], ['Grand lecteur', (d) => d.lues.length >= HISTOIRES.length],
+  ['Petit muhaddith', (d) => (d.hadiths || []).length >= 5], ['Tous les hadiths', (d) => (d.hadiths || []).length >= HADITHS.length],
+  ['Historien de la Sîra', (d) => Object.keys(d.sira || {}).length >= SIRA.length], ['Champion du tajwid', (d) => Object.keys(d.quizT || {}).length >= LECONS.length]
+];
 function vParents() {
   const valides = Object.keys(data.notes).length;
+  const sem = (data.journal || []).filter((e) => e.t >= DEBUT_SEMAINE());
+  const obj = data.objectif || 5, pctSem = Math.min(100, Math.round(sem.length / obj * 100));
+  const gagnes = BADGES.filter(([, f]) => f(data));
+  const stat = (v, t) => `<div class="card" style="text-align:center"><div style="font-size:26px;font-weight:800;color:var(--vert)">${v}</div><div class="sub">${t}</div></div>`;
   return haut('Espace parents', 'Suivi et réglages') + `
   <div class="pile">
-    <div class="card"><label for="prenom" style="font-weight:700">Prénom de l'enfant</label><input id="prenom" value="${esc(data.prenom)}" maxlength="24" placeholder="Ex. : Yasmine" style="margin-top:6px"></div>
-    <div class="grid2"><div class="card" style="text-align:center"><div style="font-size:30px;font-weight:800;color:var(--vert)">${valides}/${SOURATES.length}</div><div class="sub">sourates récitées</div></div>
-    <div class="card" style="text-align:center"><div style="font-size:30px;font-weight:800;color:var(--vert)">${data.lues.length}/${HISTOIRES.length}</div><div class="sub">histoires lues</div></div></div>
-    <div class="card"><div style="font-weight:800">${data.code ? 'Changer le code parent' : 'Créer le code parent'}</div>
-      <p class="sub" style="margin:2px 0 8px;font-weight:500">Il faut ce code pour donner 2 ou 3 étoiles. Ne le donnez pas aux enfants.</p>
-      ${data.code ? '<label for="ancien" style="font-weight:700">Code actuel</label><input id="ancien" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="margin:4px 0 8px">' : ''}
+    <div class="card"><div style="font-weight:800;margin-bottom:6px">Les enfants</div>
+      <div class="tabs" role="group" aria-label="Choisir l'enfant" style="flex-wrap:wrap">${profils.liste.map((p, i) => `<button data-profil="${i}" aria-pressed="${i === profils.actif}">${esc(p.prenom || 'Enfant ' + (i + 1))} · ${totalDe(p)}★</button>`).join('')}</div>
+      <label for="prenom" style="font-weight:700;display:block;margin-top:8px">Prénom de cet enfant</label><input id="prenom" value="${esc(data.prenom)}" maxlength="24" placeholder="Ex. : Yasmine" style="margin-top:6px">
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="mini" data-profil-ajout>+ Ajouter un enfant</button>${profils.liste.length > 1 ? '<button class="mini" data-profil-suppr>Supprimer ce profil</button>' : ''}</div>
+      <div id="confirmprofil"></div></div>
+    <div class="card"><div style="font-weight:800">Cette semaine</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:6px"><span style="flex:1">${sem.length} étoile${sem.length > 1 ? 's' : ''} gagnée${sem.length > 1 ? 's' : ''} sur un objectif de <b>${obj}</b></span>
+        <button class="mini" data-obj="-1" aria-label="Baisser l'objectif">−</button><button class="mini" data-obj="1" aria-label="Monter l'objectif">+</button></div>
+      <div class="barre" style="margin-top:8px;background:#E3EDE6"><i style="width:${pctSem}%"></i></div>
+      ${pctSem >= 100 ? '<p style="margin:8px 0 0;font-weight:800;color:#1E7A55">Objectif atteint, machâ’Allah !</p>' : ''}</div>
+    <div class="grid2">${stat(valides + '/' + SOURATES.length, 'sourates récitées')}${stat(data.lues.length + '/' + HISTOIRES.length, 'histoires lues')}
+      ${stat(Object.keys(data.sira || {}).length + '/' + SIRA.length, 'quiz de la Sîra')}${stat((data.hadiths || []).length + '/' + HADITHS.length, 'hadiths appris')}
+      ${stat(Object.keys(data.quizH || {}).length + '/' + Object.keys(QUIZ_H).length, 'quiz des histoires')}${stat(Object.keys(data.quizT || {}).length + '/' + LECONS.length, 'quiz de tajwid')}</div>
+    <div class="card"><div style="font-weight:800">Badges · ${gagnes.length}/${BADGES.length}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${BADGES.map(([n, f]) => { const ok = f(data); return `<span style="padding:6px 10px;border-radius:999px;font-weight:700;font-size:14px;${ok ? 'background:#FFE7B3;color:#6B4600' : 'background:#EEF3EF;color:#8A9A93'}">${ok ? '★ ' : ''}${n}</span>`; }).join('')}</div></div>
+    <div class="card"><div style="font-weight:800">Journal des derniers progrès</div>
+      ${(data.journal || []).length ? (data.journal || []).slice(0, 15).map((e) => `<div style="padding:6px 0;border-bottom:1px solid #EEF3EF"><div style="font-weight:600">${esc(e.l)}</div><div class="sub" style="font-weight:500">${dateFr(e.t)}</div></div>`).join('') : '<p class="sub" style="margin:6px 0 0">Rien pour l\'instant : les étoiles gagnées s\'afficheront ici.</p>'}</div>
+    <div class="card"><div style="font-weight:800">${profils.code ? 'Changer le code parent' : 'Créer le code parent'}</div>
+      <p class="sub" style="margin:2px 0 8px;font-weight:500">Il faut ce code pour donner 2 ou 3 étoiles. Ne le donnez pas aux enfants. Il est le même pour tous les enfants.</p>
+      ${profils.code ? '<label for="ancien" style="font-weight:700">Code actuel</label><input id="ancien" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="margin:4px 0 8px">' : ''}
       <label for="code1" style="font-weight:700">Nouveau code (4 chiffres)</label><input id="code1" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="margin:4px 0 8px">
       <label for="code2" style="font-weight:700">Confirmer le code</label><input id="code2" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="margin:4px 0 8px">
       <div id="codemsg" class="sub" style="color:#1F5A4A;min-height:20px"></div>
       <button class="big" data-code-ok style="width:100%">Enregistrer le code</button></div>
-    <div class="card"><div style="font-weight:800">Comment ça marche</div><p style="margin:4px 0 0">Sîra : après chaque chapitre, faites le quiz ensemble ; 2 bonnes réponses sur 3 donnent 1 étoile. Sourates : l'enfant lit la fiche de la sourate et ses versets, puis appuie sur « Je récite » : le texte se cache. S'il la récite seul, il peut se donner 1 étoile. Pour 2 ou 3 étoiles, il la récite devant vous et vous validez avec votre code. Une histoire lue donne aussi 1 étoile. La progression reste enregistrée sur cet appareil.</p></div>
+    <div class="card"><div style="font-weight:800">Sauvegarde de la progression</div>
+      <p style="margin:4px 0 8px">Créez un code de sauvegarde (tous les enfants) et gardez-le dans vos notes ou envoyez-le-vous par message. Sur un nouvel appareil, collez-le ici pour tout retrouver. Les enregistrements de voix ne sont pas inclus.</p>
+      <button class="big alt" data-export style="width:100%">Créer le code de sauvegarde</button>
+      <textarea id="sauvegarde" rows="3" style="width:100%;margin-top:8px;border-radius:14px;border:2px solid #DCE7DF;padding:8px;font-size:13px" placeholder="Collez ici un code de sauvegarde"></textarea>
+      <button class="big" data-import style="width:100%;margin-top:8px">Restaurer depuis ce code</button>
+      <div id="savemsg" class="sub" style="color:#1F5A4A;min-height:20px;margin-top:6px"></div></div>
+    <div class="card"><div style="font-weight:800">Comment ça marche</div><p style="margin:4px 0 0">Sourates : l'enfant lit la fiche et les versets, puis « Je récite » cache le texte. Seul, il peut se donner 1 étoile ; pour 2 ou 3 étoiles, il récite devant vous et vous entrez le code. Quiz (Sîra, histoires, tajwid) : faites-les ensemble ; 2 bonnes réponses sur 3 donnent 1 étoile. L'appli fonctionne aussi sans internet une fois ouverte une première fois (le son des versets et des douas demande internet).</p></div>
     <div class="card"><div style="font-weight:800">Contenu à vérifier</div><p style="margin:4px 0 0">Les textes ont été rédigés pour les enfants. Faites-les relire par un enseignant ou un imam de confiance si vous avez un doute.</p></div>
-    <div class="card"><div style="font-weight:800">Les récitations enregistrées</div><div id="toutes" style="margin-top:6px"><p class="sub">Chargement…</p></div></div>
-    <button class="big alt" data-reset style="width:100%">Remettre la progression à zéro</button>
+    <div class="card"><div style="font-weight:800">Les récitations enregistrées de ${esc(data.prenom || 'cet enfant')}</div><div id="toutes" style="margin-top:6px"><p class="sub">Chargement…</p></div></div>
+    <button class="big alt" data-reset style="width:100%">Remettre la progression de cet enfant à zéro</button>
     <div id="confirm"></div>
   </div>`;
 }
@@ -658,22 +812,30 @@ function vChap() {
   </div>`;
 }
 
+function quizInfo() {
+  if (etat.qt === 'h') { const x = HISTOIRES.find((y) => y.id === etat.h); return { titre: x.titre, q: QUIZ_H[x.id] || [], retour: 'histoire', nom: 'l\'histoire' }; }
+  if (etat.qt === 't') { const x = LECONS[etat.l]; return { titre: x.titre, q: QUIZ_T[etat.l] || [], retour: 'lecon', nom: 'la leçon' }; }
+  const x = SIRA[etat.c]; return { titre: x.titre, q: x.q, retour: 'chap', nom: 'le chapitre' };
+}
 function vQuiz() {
-  const c = SIRA[etat.c], N = SIRA.length;
-  if (etat.qi >= c.q.length) {
-    const s = etat.score;
+  const c = quizInfo(), Q = c.q.length, besoin = Math.ceil(Q * 2 / 3);
+  const attrs = `data-qt="${etat.qt || 's'}" data-c="${etat.c ?? 0}" data-h="${etat.h || ''}" data-l="${etat.l ?? 0}"`;
+  if (etat.qi >= Q) {
+    const s = etat.score, ok = s >= besoin;
+    const N = SIRA.length;
+    const suite = etat.qt === 'h' || etat.qt === 't' ? `<button class="big" data-go="${c.retour}" ${attrs}>Retour à ${c.nom}</button>`
+      : (etat.c + 1 < N ? `<button class="big" data-go="chap" data-c="${etat.c + 1}">Chapitre suivant</button>` : '<button class="big" data-go="sira">Tous les chapitres</button>');
     return `<div style="text-align:center;padding-top:24px">
-      <div class="pop" style="display:inline-flex;gap:8px">${[1,2,3].map((i) => etoile(i === 2 ? 76 : 60, i <= s)).join('')}</div>
-      <h1 style="margin-top:14px">${['Ce n\'est pas grave !', 'Bien essayé !', 'Machâ’Allah, bravo !', 'Parfait, machâ’Allah !'][s]}</h1>
-      <p class="sub" style="font-size:16px">${s} bonne${s > 1 ? 's' : ''} réponse${s > 1 ? 's' : ''} sur 3.${s >= 2 ? ' Tu gagnes 1 étoile pour ce chapitre !' : ' Relisez le chapitre ensemble et réessayez : il faut 2 bonnes réponses pour l\'étoile.'}</p>
-      <div class="pile" style="margin-top:20px">
-        ${etat.c + 1 < N ? `<button class="big" data-go="chap" data-c="${etat.c + 1}">Chapitre suivant</button>` : '<button class="big" data-go="sira">Tous les chapitres</button>'}
-        <button class="big alt" data-go="quiz" data-c="${etat.c}">Refaire le quiz</button>
+      <div class="pop" style="display:inline-flex;gap:8px">${Array.from({ length: Q }, (_, i) => etoile(i === 1 ? 76 : 60, i < s)).join('')}</div>
+      <h1 style="margin-top:14px">${s === Q ? 'Parfait, machâ’Allah !' : ok ? 'Machâ’Allah, bravo !' : s ? 'Bien essayé !' : 'Ce n\'est pas grave !'}</h1>
+      <p class="sub" style="font-size:16px">${s} bonne${s > 1 ? 's' : ''} réponse${s > 1 ? 's' : ''} sur ${Q}.${ok ? ' Tu gagnes 1 étoile !' : ' Relisez ' + c.nom + ' ensemble et réessayez : il faut ' + besoin + ' bonnes réponses pour l\'étoile.'}</p>
+      <div class="pile" style="margin-top:20px">${suite}
+        <button class="big alt" data-go="quiz" ${attrs}>Refaire le quiz</button>
       </div></div>`;
   }
   const [question, reps, bonne, expl] = c.q[etat.qi];
   const repondu = etat.rep != null;
-  return haut('Quiz en famille', c.titre + ' · question ' + (etat.qi + 1) + ' sur 3', 'chap') + `
+  return haut('Quiz en famille', c.titre + ' · question ' + (etat.qi + 1) + ' sur ' + Q, c.retour) + `
   <div class="card" style="background:#FFF3D6;margin-bottom:12px"><span class="sub" style="color:#6B4600">Un parent lit la question à voix haute, l'enfant répond !</span></div>
   <div class="card"><div style="font-size:21px;font-weight:800;line-height:1.3">${question}</div>
     <div class="pile" style="margin-top:12px">${reps.map((r, i) => {
@@ -683,7 +845,7 @@ function vQuiz() {
       return `<button data-rep="${i}" ${repondu ? 'disabled' : ''} style="min-height:56px;border-radius:16px;${st};font-weight:700;font-size:17px;text-align:left;padding:10px 14px;color:var(--ink)">${r}${repondu && i === bonne ? ' ✓' : ''}</button>`;
     }).join('')}</div>
     ${repondu ? `<div class="pop" style="margin-top:12px;font-weight:800;font-size:18px;color:${etat.rep === bonne ? '#1E7A55' : '#A2441A'}">${etat.rep === bonne ? 'Bonne réponse !' : 'Pas tout à fait…'}</div><p style="margin:4px 0 12px">${expl}</p>
-    <button class="big" data-suite style="width:100%">${etat.qi + 1 < c.q.length ? 'Question suivante' : 'Voir le résultat'}</button>` : ''}
+    <button class="big" data-suite style="width:100%">${etat.qi + 1 < Q ? 'Question suivante' : 'Voir le résultat'}</button>` : ''}
   </div>`;
 }
 
@@ -776,30 +938,46 @@ const boutonsEcoute = (cle) => `<div style="display:flex;flex-wrap:wrap;gap:8px;
   <button class="mini" data-dire="${cle}:ar"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Écouter en arabe</button>
   <button class="mini" data-dire="${cle}:fr"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>En français</button></div>`;
 
+const lecteurBtn = (attr, txt) => `<button class="mini" ${attr}><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>${txt}</button>`;
 function vDouas() {
+  const od = etat.od || (new Date().getHours() >= 15 ? 'soir' : 'matin');
+  const onglets = `<div class="tabs" role="group" aria-label="Moment"><button data-od="matin" aria-pressed="${od === 'matin'}">Matin</button><button data-od="soir" aria-pressed="${od === 'soir'}">Soir</button><button data-od="jour" aria-pressed="${od === 'jour'}">Au quotidien</button></div>`;
+  if (od === 'jour') {
+    return haut('Douas du quotidien', 'Hisn al-Muslim') + onglets + `
+    <div class="card" style="background:#FFF3D6;margin-bottom:12px"><span style="color:#6B4600;font-weight:600">Les petites douas de tous les jours : au réveil, à table, à la maison, à la mosquée…</span></div>
+    ${QUOTIDIEN.map(([quand, ar, ph, fr, id], i) => `<div class="card" style="margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:10px"><span class="num" style="background:#D6E6FA">${i + 1}</span><b style="flex:1;font-size:17px">${quand}</b></div>
+      <div class="ar" lang="ar" dir="rtl" style="font-size:24px;line-height:1.8;text-align:right;margin-top:8px">${ar}</div>
+      <p style="margin:6px 0 0;font-style:italic;color:#1F5A4A">${ph}</p>
+      <p style="margin:6px 0 0;color:var(--sub)">${fr}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${id ? lecteurBtn(`data-url="${id}" style="background:#1F5A4A;color:#fff"`, 'Écouter en arabe') : lecteurBtn(`data-dire="q${i}:ar"`, 'Écouter en arabe')}${lecteurBtn(`data-dire="q${i}:fr"`, 'En français')}</div>
+    </div>`).join('')}
+    <p class="sub" style="font-weight:500;margin-top:10px">Textes et voix réelles en arabe : Hisn al-Muslim (hisnmuslim.com). Traduction et phonétique adaptées pour les enfants.</p>`;
+  }
+  const soir = od === 'soir', pre = soir ? 's' : 'm';
   const c = etat.compteurs || {};
-  return haut('Douas du matin', 'Adhkâr as-sabâh') + `
-  <div class="card" style="background:#FFF3D6;margin-bottom:12px"><span style="color:#6B4600;font-weight:600">Touche le compteur à chaque fois que tu dis la doua. Quand il est plein, elle est faite !</span></div>
+  return haut(soir ? 'Douas du soir' : 'Douas du matin', soir ? 'Adhkâr al-masâ’' : 'Adhkâr as-sabâh') + onglets + `
+  <div class="card" style="background:#FFF3D6;margin-bottom:12px"><span style="color:#6B4600;font-weight:600">${soir ? 'À dire entre la prière de ‘asr et la nuit. ' : 'À dire entre l\'aube et le milieu de la matinée. '}Touche le compteur à chaque fois que tu dis la doua. Quand il est plein, elle est faite !</span></div>
   <div class="card" style="margin-bottom:10px">
     <div style="display:flex;align-items:center;gap:10px"><span class="num" style="background:#FFE7B3">1</span><b style="flex:1">Âyat al-Kursî, Al-Ikhlâs, Al-Falaq et An-Nâs</b><span class="sub" style="white-space:nowrap">3 fois</span></div>
     <p style="margin:6px 0 8px">Récite Âyat al-Kursî une fois, puis les trois dernières sourates trois fois.</p>
     <div style="display:flex;flex-wrap:wrap;gap:8px">
-      <button class="mini" data-url="75" style="background:#1F5A4A;color:#fff"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Écouter Âyat al-Kursî</button>
-      <button class="mini" data-url="76" style="background:#1F5A4A;color:#fff"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Écouter les 3 sourates</button>
+      ${lecteurBtn('data-url="75" style="background:#1F5A4A;color:#fff"', 'Écouter Âyat al-Kursî')}
+      ${lecteurBtn('data-url="76" style="background:#1F5A4A;color:#fff"', 'Écouter les 3 sourates')}
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${[['kursi', 'Âyat al-Kursî'], [112, 'Al-Ikhlâs'], [113, 'Al-Falaq'], [114, 'An-Nâs']].map(([n, t]) => `<button class="mini" data-go="fiche" data-n="${n}">Ouvrir ${t}</button>`).join('')}</div>
   </div>
-  ${DOUAS.map(([ar, ph, fr, fois], i) => {
-    const k = c[i] || 0, fini = k >= fois;
+  ${DOUAS.map((d, i) => {
+    const [ar, ph, fr] = soir && DOUAS_SOIR[i] ? DOUAS_SOIR[i] : d, fois = d[3];
+    const k = c[pre + i] || 0, fini = k >= fois;
+    const audio = AUDIO_DOUAS[i] && !(soir && DOUAS_SOIR[i]);
     return `<div class="card" style="margin-bottom:10px;${fini ? 'background:#EEF8F2' : ''}">
       <div style="display:flex;align-items:center;gap:10px"><span class="num" style="background:${fini ? '#CDEBDD' : '#FFE7B3'}">${i + 2}</span><span class="sub" style="flex:1">${fois === 1 ? 'Une fois' : fois + ' fois'}</span>
-        <button data-compte="${i}" aria-label="Compteur : ${k} sur ${fois}" style="min-width:76px;height:46px;border-radius:14px;border:0;font-weight:800;font-size:16px;background:${fini ? '#1E7A55' : '#E3EDE6'};color:${fini ? '#fff' : '#1F5A4A'}">${fini ? '✓ ' : ''}${Math.min(k, fois)} / ${fois}</button></div>
+        <button data-compte="${pre}${i}" aria-label="Compteur : ${k} sur ${fois}" style="min-width:76px;height:46px;border-radius:14px;border:0;font-weight:800;font-size:16px;background:${fini ? '#1E7A55' : '#E3EDE6'};color:${fini ? '#fff' : '#1F5A4A'}">${fini ? '✓ ' : ''}${Math.min(k, fois)} / ${fois}</button></div>
       <div class="ar" lang="ar" dir="rtl" style="font-size:24px;line-height:1.8;text-align:right;margin-top:8px">${ar}</div>
       <p style="margin:6px 0 0;font-style:italic;color:#1F5A4A">${ph}</p>
       <p style="margin:6px 0 0;color:var(--sub)">${fr}</p>
-      ${AUDIO_DOUAS[i] ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
-        <button class="mini" data-url="${AUDIO_DOUAS[i]}" style="background:#1F5A4A;color:#fff"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Écouter en arabe</button>
-        <button class="mini" data-dire="d${i}:fr"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>En français</button></div>` : boutonsEcoute('d' + i)}
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${audio ? lecteurBtn(`data-url="${AUDIO_DOUAS[i]}" style="background:#1F5A4A;color:#fff"`, 'Écouter en arabe') : lecteurBtn(`data-dire="${pre}${i}:ar"`, 'Écouter en arabe')}${lecteurBtn(`data-dire="${pre}${i}:fr"`, 'En français')}</div>
     </div>`;
   }).join('')}
   <button class="big alt" data-recommencer style="width:100%">Recommencer les compteurs</button>
@@ -929,7 +1107,7 @@ function vLecon() {
     ${corps}
     <div style="display:flex;gap:10px">
       <button class="big alt" data-go="lecon" data-l="${(etat.l + N - 1) % N}" aria-label="Leçon précédente" style="width:58px;padding:0">${svg('gauche', 22)}</button>
-      <button class="big" data-go="tajwid" style="flex:1">Toutes les leçons</button>
+      <button class="big" data-go="quiz" data-qt="t" data-l="${etat.l}" style="flex:1">${svg('quiz', 22)}Quiz${data.quizT[etat.l] ? ' ✓' : ''}</button>
       <button class="big alt" data-go="lecon" data-l="${(etat.l + 1) % N}" aria-label="Leçon suivante" style="width:58px;padding:0">${svg('droite', 22)}</button>
     </div></div>`;
 }
@@ -1017,15 +1195,15 @@ async function remplirAudio() {
     const m = '<p class="sub">Les enregistrements ne peuvent pas être gardés sur cet appareil.</p>';
     if (zone) zone.innerHTML = m; if (toutes) toutes.innerHTML = m; return;
   }
-  liste.sort((a, b) => b.t - a.t);
+  liste = liste.filter((r) => (r.p ?? 0) === profils.actif); liste.sort((a, b) => b.t - a.t);
   if (zone) { const l = liste.filter((r) => r.n === etat.n); zone.innerHTML = l.length ? l.map((r) => lecteur(r, false)).join('') : '<p class="sub" style="margin:0">Pas encore d\'enregistrement pour cette sourate.</p>'; }
   if (toutes) toutes.innerHTML = liste.length ? liste.map((r) => lecteur(r, true)).join('') : '<p class="sub" style="margin:0">Aucun enregistrement pour l\'instant.</p>';
 }
 let rec = null, morceaux = [], debut = 0, minuteur = null;
 async function garder(blob) {
   try {
-    await tx('readwrite', (st) => st.add({ n: etat.n, t: Date.now(), blob }));
-    const l = (await lister()).filter((r) => r.n === etat.n).sort((a, b) => b.t - a.t);
+    await tx('readwrite', (st) => st.add({ n: etat.n, t: Date.now(), blob, p: profils.actif }));
+    const l = (await lister()).filter((r) => r.n === etat.n && (r.p ?? 0) === profils.actif).sort((a, b) => b.t - a.t);
     for (const r of l.slice(3)) await tx('readwrite', (st) => st.delete(r.id));
   } catch (err) { const z = document.getElementById('enreg'); if (z) z.innerHTML = '<p class="sub">L\'enregistrement n\'a pas pu être gardé sur cet appareil.</p>'; return; }
   remplirAudio();
@@ -1079,27 +1257,36 @@ document.addEventListener('click', (e) => {
     if (b.dataset.h) extra.h = b.dataset.h;
     if (b.dataset.c) extra.c = +b.dataset.c;
     if (b.dataset.l) extra.l = +b.dataset.l;
-    if (b.dataset.go === 'quiz') { extra.qi = 0; extra.rep = null; extra.score = 0; }
+    if (b.dataset.go === 'quiz') { extra.qi = 0; extra.rep = null; extra.score = 0; extra.qt = b.dataset.qt || 's'; }
     if (b.dataset.go === 'recit') { extra.note = 0; extra.fini = false; extra.cache = true; extra.vus = []; }
     if (b.dataset.go === 'sourates' && etat.n) extra.juz = sour(etat.n)?.juz || etat.juz;
     aller(b.dataset.go, extra);
   } else if (b.dataset.juz) { etat.juz = cle(b.dataset.juz); rendre(); }
   else if (b.dataset.cat) { etat.cat = b.dataset.cat; rendre(); }
   else if (b.dataset.suppr) { tx('readwrite', (st) => st.delete(+b.dataset.suppr)).then(remplirAudio, remplirAudio); }
-  else if (b.dataset.rep && etat.rep == null) { etat.rep = +b.dataset.rep; if (etat.rep === SIRA[etat.c].q[etat.qi][2]) etat.score++; rendre(); }
+  else if (b.dataset.rep && etat.rep == null) { etat.rep = +b.dataset.rep; if (etat.rep === quizInfo().q[etat.qi][2]) etat.score++; rendre(); }
   else if (b.hasAttribute('data-suite')) {
     etat.qi++; etat.rep = null;
-    if (etat.qi >= SIRA[etat.c].q.length) { const id = SIRA[etat.c].id; data.sira = data.sira || {}; if (etat.score >= 2) { data.sira[id] = Math.max(data.sira[id] ?? 0, etat.score); sauver(); } }
+    const qz = quizInfo();
+    if (etat.qi >= qz.q.length && etat.score >= Math.ceil(qz.q.length * 2 / 3)) {
+      if (etat.qt === 'h') { data.quizH[etat.h] = Math.max(data.quizH[etat.h] ?? 0, etat.score); noter('q', 'Quiz réussi : ' + qz.titre); }
+      else if (etat.qt === 't') { data.quizT[etat.l] = Math.max(data.quizT[etat.l] ?? 0, etat.score); noter('q', 'Quiz de tajwid réussi : ' + qz.titre); }
+      else { const id = SIRA[etat.c].id; data.sira = data.sira || {}; data.sira[id] = Math.max(data.sira[id] ?? 0, etat.score); noter('q', 'Quiz de la Sîra réussi : ' + qz.titre); }
+      sauver();
+    }
     rendre(); window.scrollTo(0, 0);
   }
   else if (b.dataset.url) { ecouterUrl(urlHisn(b.dataset.url)); }
   else if (b.dataset.onglet) { etat.ob = b.dataset.onglet; rendre(); }
   else if (b.dataset.verset) { const [s, a] = b.dataset.verset.split(':').map(Number); ecouterVerset(s, a); }
   else if (b.dataset.lettre) { parler(b.dataset.lettre, 'ar'); }
-  else if (b.dataset.dire) { const [k, l] = b.dataset.dire.split(':'); const i = +k.slice(1); const src = k[0] === 'd' ? DOUAS[i] : HADITHS[i]; parler(l === 'ar' ? src[0] : src[2], l); }
-  else if (b.dataset.compte) { const i = +b.dataset.compte; etat.compteurs = etat.compteurs || {}; etat.compteurs[i] = Math.min((etat.compteurs[i] || 0) + 1, DOUAS[i][3]); const y = window.scrollY; rendre(); window.scrollTo(0, y); }
+  else if (b.dataset.dire) { const [k, l] = b.dataset.dire.split(':'); const i = +k.slice(1), t = k[0];
+    const src = t === 'q' ? QUOTIDIEN[i].slice(1) : t === 'h' ? HADITHS[i] : t === 's' ? (DOUAS_SOIR[i] || DOUAS[i]) : DOUAS[i];
+    parler(l === 'ar' ? src[0] : src[2], l); }
+  else if (b.dataset.compte) { const kk = b.dataset.compte, i = +kk.slice(1); etat.compteurs = etat.compteurs || {}; etat.compteurs[kk] = Math.min((etat.compteurs[kk] || 0) + 1, DOUAS[i][3]); const y = window.scrollY; rendre(); window.scrollTo(0, y); }
+  else if (b.dataset.od) { etat.od = b.dataset.od; rendre(); }
   else if (b.hasAttribute('data-recommencer')) { etat.compteurs = {}; rendre(); }
-  else if (b.dataset.connu) { const i = +b.dataset.connu; data.hadiths = data.hadiths || []; data.hadiths = data.hadiths.includes(i) ? data.hadiths.filter((x) => x !== i) : [...data.hadiths, i]; sauver(); const y = window.scrollY; rendre(); window.scrollTo(0, y); }
+  else if (b.dataset.connu) { const i = +b.dataset.connu; data.hadiths = data.hadiths || []; data.hadiths = data.hadiths.includes(i) ? data.hadiths.filter((x) => x !== i) : [...data.hadiths, i]; if (data.hadiths.includes(i)) noter('d', 'Hadith appris : n° ' + (i + 1)); sauver(); const y = window.scrollY; rendre(); window.scrollTo(0, y); }
   else if (b.hasAttribute('data-verif')) { verif.actif ? verifArreter() : verifDemarrer(); }
   else if (b.hasAttribute('data-micro')) { if (verif.actif) verifArreter(true); micro(); }
   else if (b.dataset.play) { jouer(etat.n, +b.dataset.play, false); }
@@ -1109,27 +1296,50 @@ document.addEventListener('click', (e) => {
   else if (b.hasAttribute('data-trad')) { etat.trad = !etat.trad; rendre(); }
   else if (b.hasAttribute('data-cache')) { etat.cache = !etat.cache; etat.vus = []; rendre(); }
   else if (b.dataset.note) { etat.note = +b.dataset.note; rendre(); }
-  else if (b.hasAttribute('data-seul')) { etat.note = 1; data.notes[etat.n] = Math.max(data.notes[etat.n] || 0, 1); data.histo = [etat.n, ...(data.histo || []).filter((x) => x !== etat.n)].slice(0, 10); sauver(); etat.fini = true; rendre(); window.scrollTo(0, 0); }
+  else if (b.hasAttribute('data-seul')) { etat.note = 1; data.notes[etat.n] = Math.max(data.notes[etat.n] || 0, 1); noter('s', sour(etat.n).fr + ' récitée seul (1 étoile)'); data.histo = [etat.n, ...(data.histo || []).filter((x) => x !== etat.n)].slice(0, 10); sauver(); etat.fini = true; rendre(); window.scrollTo(0, 0); }
   else if (b.hasAttribute('data-code-ok')) {
     const a = document.getElementById('ancien'), c1 = document.getElementById('code1'), c2 = document.getElementById('code2'), m = document.getElementById('codemsg');
-    if (data.code && (!a || a.value !== data.code)) { m.textContent = 'L\'ancien code n\'est pas bon.'; return; }
+    if (profils.code && (!a || a.value !== profils.code)) { m.textContent = 'L\'ancien code n\'est pas bon.'; return; }
     if (!/^\d{4}$/.test(c1.value)) { m.textContent = 'Le code doit faire 4 chiffres.'; return; }
     if (c1.value !== c2.value) { m.textContent = 'Les deux codes ne sont pas pareils.'; return; }
-    data.code = c1.value; sauver(); rendre(); document.getElementById('codemsg').textContent = 'Code parent enregistré.';
+    profils.code = c1.value; sauver(); rendre(); document.getElementById('codemsg').textContent = 'Code parent enregistré.';
   }
   else if (b.hasAttribute('data-valider') && etat.note) {
     const p = document.getElementById('pin');
-    if (!p || p.value !== data.code) { document.getElementById('pinmsg').textContent = 'Code incorrect. Demande à un parent.'; return; }
-    data.notes[etat.n] = Math.max(data.notes[etat.n] || 0, etat.note); data.histo = [etat.n, ...(data.histo || []).filter((x) => x !== etat.n)].slice(0, 10); sauver(); etat.fini = true; rendre(); window.scrollTo(0, 0); }
-  else if (b.dataset.lue) { if (!data.lues.includes(b.dataset.lue)) data.lues.push(b.dataset.lue); sauver(); rendre(); }
+    if (!p || p.value !== profils.code) { document.getElementById('pinmsg').textContent = 'Code incorrect. Demande à un parent.'; return; }
+    data.notes[etat.n] = Math.max(data.notes[etat.n] || 0, etat.note); noter('s', sour(etat.n).fr + ' validée par un parent (' + etat.note + ' étoile' + (etat.note > 1 ? 's' : '') + ')'); data.histo = [etat.n, ...(data.histo || []).filter((x) => x !== etat.n)].slice(0, 10); sauver(); etat.fini = true; rendre(); window.scrollTo(0, 0); }
+  else if (b.dataset.lue) { if (!data.lues.includes(b.dataset.lue)) { data.lues.push(b.dataset.lue); noter('h', 'Histoire lue : ' + HISTOIRES.find((x) => x.id === b.dataset.lue).titre); } sauver(); rendre(); }
   else if (b.hasAttribute('data-reset')) {
     document.getElementById('confirm').innerHTML = '<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;font-weight:700">Effacer toutes les étoiles ?</span><button class="big" data-reset-ok style="height:48px">Oui, effacer</button><button class="big alt" data-reset-non style="height:48px">Annuler</button></div>';
   }
-  else if (b.hasAttribute('data-reset-ok')) { data = { ...data, notes: {}, lues: [], histo: [], sira: {}, hadiths: [] }; sauver(); rendre(); }
-  else if (b.hasAttribute('data-reset-non')) { document.getElementById('confirm').innerHTML = ''; }
+  else if (b.hasAttribute('data-reset-ok')) { data = { ...data, notes: {}, lues: [], histo: [], sira: {}, hadiths: [], quizH: {}, quizT: {}, journal: [] }; sauver(); rendre(); }
+  else if (b.dataset.profil) { changerProfil(+b.dataset.profil); rendre(); }
+  else if (b.hasAttribute('data-profil-ajout')) { sauver(); profils.liste.push(VIDE()); profils.actif = profils.liste.length - 1; data = profils.liste[profils.actif]; sauver(); rendre(); const p = document.getElementById('prenom'); if (p) p.focus(); }
+  else if (b.hasAttribute('data-profil-suppr')) { document.getElementById('confirmprofil').innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><span style="flex:1;font-weight:700">Supprimer le profil de ${esc(data.prenom || 'cet enfant')} et ses étoiles ?</span><button class="mini" data-profil-suppr-ok style="background:#A2441A;color:#fff">Supprimer</button><button class="mini" data-reset-non>Annuler</button></div>`; }
+  else if (b.hasAttribute('data-profil-suppr-ok')) { const a = profils.actif; profils.liste.splice(a, 1); profils.actif = 0; data = profils.liste[0]; sauver(); lister().then((l) => Promise.all(l.filter((r) => (r.p ?? 0) === a).map((r) => tx('readwrite', (st) => st.delete(r.id)))).then(() => Promise.all(l.filter((r) => (r.p ?? 0) > a).map((r) => tx('readwrite', (st) => st.put({ ...r, p: r.p - 1 })))))).catch(() => {}); rendre(); }
+  else if (b.dataset.obj) { data.objectif = Math.max(1, Math.min(50, (data.objectif || 5) + +b.dataset.obj)); sauver(); const y = window.scrollY; rendre(); window.scrollTo(0, y); }
+  else if (b.hasAttribute('data-export')) {
+    sauver(); const t = document.getElementById('sauvegarde'), m = document.getElementById('savemsg');
+    const code = 'MCE1' + btoa(unescape(encodeURIComponent(JSON.stringify({ liste: profils.liste }))));
+    t.value = code; t.select();
+    const fin = (ok) => { m.textContent = ok ? 'Code copié ! Collez-le dans vos notes ou un message pour le garder.' : 'Code créé : sélectionnez-le et copiez-le.'; };
+    if (navigator.clipboard) navigator.clipboard.writeText(code).then(() => fin(true), () => fin(false)); else fin(false);
+  }
+  else if (b.hasAttribute('data-import')) {
+    const t = document.getElementById('sauvegarde'), m = document.getElementById('savemsg');
+    try {
+      const v = t.value.trim(); if (!v.startsWith('MCE1')) throw 0;
+      const o = JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));
+      if (!Array.isArray(o.liste) || !o.liste.length) throw 0;
+      profils.liste = o.liste.map((x) => ({ ...VIDE(), ...x })); profils.actif = 0; data = profils.liste[0]; sauver(); rendre();
+      document.getElementById('savemsg').textContent = 'Progression restaurée : ' + profils.liste.length + ' enfant' + (profils.liste.length > 1 ? 's' : '') + '.';
+    } catch (e) { m.textContent = 'Ce code n\'est pas valide. Vérifiez qu\'il est complet.'; }
+  }
+  else if (b.hasAttribute('data-reset-non')) { document.getElementById('confirm').innerHTML = ''; const cp = document.getElementById('confirmprofil'); if (cp) cp.innerHTML = ''; }
 });
 
 rendre();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 fetch('versets.json').then((r) => { if (!r.ok) throw new Error(); return r.json(); })
   .then((j) => { VERSETS = j; if (etat.vue === 'fiche' || etat.vue === 'recit') rendre(); })
   .catch(() => { VERSETS = false; if (etat.vue === 'fiche' || etat.vue === 'recit') rendre(); });
