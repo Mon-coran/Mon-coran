@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mon Coran en histoires</title>
 <meta name="theme-color" content="#1F5A4A">
-<meta name="version" content="2026-12-20-test">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" href="icone-192.png">
@@ -54,7 +53,7 @@ h2{margin:22px 0 10px;font-size:20px;font-weight:800}
 .barre i{display:block;height:100%;border-radius:99px;background:var(--sol)}
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:8px 8px calc(64px + env(safe-area-inset-bottom))}
 nav div{max-width:560px;margin:0 auto;display:flex;justify-content:space-around}
-nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:13px;font-weight:600;color:var(--sub);min-width:60px;min-height:48px}
+nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;font-weight:600;color:var(--sub);min-width:54px;min-height:48px}
 nav button[aria-current=page]{color:var(--vert);font-weight:800}
 .vol{animation:vol 8s linear infinite}.brille{animation:brille 2s ease-in-out infinite}.flotte{animation:flotte 2.4s ease-in-out infinite}
 .glisse{animation:glisse 3s linear infinite}.leve{animation:leve 4s ease-out infinite alternate}.lueur{animation:lueur 2.2s ease-in-out infinite}.marche{animation:marche 6s ease-in-out infinite alternate}
@@ -82,6 +81,7 @@ nav button[aria-current=page]{color:var(--vert);font-weight:800}
 input{font:inherit;font-size:16px;height:48px;border-radius:14px;border:2px solid var(--line);padding:0 14px;width:100%;background:#fff;color:var(--ink)}
 </style>
 <main id="vue" aria-live="polite"><p class="sub">Chargement…</p></main>
+<div id="toast" role="status" style="display:none;position:fixed;left:16px;right:16px;bottom:150px;max-width:520px;margin:0 auto;background:#1D2B26;color:#fff;border-radius:16px;padding:12px 16px;font-weight:600;z-index:10"></div>
 <nav aria-label="Menu"><div id="menu"></div></nav>
 </div>
 
@@ -266,6 +266,8 @@ const scene = (k, label) => `<div class="scene"><svg viewBox="0 0 354 200" prese
 const ICO = {
   maison: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   sourates: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  soleil: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  bulle: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
   lune: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
   quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>',
   livre: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/>',
@@ -282,7 +284,7 @@ let data = { prenom: '', notes: {}, lues: [], histo: [], sira: {}, derniere: 105
 try { const s = JSON.parse(localStorage.getItem(CLE)); if (s) data = { ...data, ...s }; } catch (e) {}
 const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(data)); } catch (e) {} };
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const total = () => Object.values(data.notes).reduce((a, b) => a + b, 0) + data.lues.length + Object.keys(data.sira || {}).length;
+const total = () => Object.values(data.notes).reduce((a, b) => a + b, 0) + data.lues.length + Object.keys(data.sira || {}).length + (data.hadiths || []).length;
 
 let etat = { vue: 'accueil', juz: 30, cat: 'comp', idx: 0, note: 0, fini: false, trad: true, cache: false, repete: false };
 // Vérification automatique de la récitation (reconnaissance vocale du navigateur)
@@ -380,7 +382,7 @@ const vue = document.getElementById('vue');
 const menu = document.getElementById('menu');
 const sour = (n) => SOURATES.find((s) => s.n === n);
 
-function aller(v, extra = {}) { if (verif.actif) verifArreter(true); if (v === 'recit') verif.n = 0; if (rec && rec.state === 'recording') rec.stop(); if (!lecture.tout || extra.n !== lecture.n || !['fiche', 'recit'].includes(v)) arreter(); etat = { ...etat, vue: v, ...extra }; rendre(); window.scrollTo(0, 0); }
+function aller(v, extra = {}) { try { speechSynthesis.cancel(); } catch (e) {} if (verif.actif) verifArreter(true); if (v === 'recit') verif.n = 0; if (rec && rec.state === 'recording') rec.stop(); if (!lecture.tout || extra.n !== lecture.n || !['fiche', 'recit'].includes(v)) arreter(); etat = { ...etat, vue: v, ...extra }; rendre(); window.scrollTo(0, 0); }
 
 function haut(titre, sousTitre, retour) {
   return `<div class="top">${retour ? `<button class="ico" data-go="${retour}" aria-label="Retour">${svg('gauche', 22, '#1F5A4A')}</button>` : ''}<div style="flex:1"><div class="sub">${sousTitre}</div><h1>${titre}</h1></div></div>`;
@@ -405,6 +407,8 @@ function vAccueil() {
   <div class="grid2">
     <button data-go="sourates" class="card" style="border:0;text-align:left;min-height:120px">${svg('sourates', 30, '#1F5A4A')}<div style="font-weight:800;font-size:18px;margin-top:6px">Mes sourates</div><div class="sub">Juz 29, 30 et plus</div></button>
     <button data-go="histoires" class="card" style="border:0;text-align:left;min-height:120px">${svg('livre', 30, '#1F5A4A')}<div style="font-weight:800;font-size:18px;margin-top:6px">Belles histoires</div><div class="sub">${HISTOIRES.length} histoires</div></button>
+    <button data-go="douas" class="card" style="border:0;text-align:left;min-height:120px">${svg('soleil', 30, '#1F5A4A')}<div style="font-weight:800;font-size:18px;margin-top:6px">Douas du matin</div><div class="sub">${DOUAS.length + 1} invocations</div></button>
+    <button data-go="hadiths" class="card" style="border:0;text-align:left;min-height:120px">${svg('bulle', 30, '#1F5A4A')}<div style="font-weight:800;font-size:18px;margin-top:6px">Hadiths</div><div class="sub">${HADITHS.length} paroles du Prophète ﷺ</div></button>
   </div>
   <button data-go="sira" class="card" style="border:0;text-align:left;width:100%;margin-top:10px;display:flex;align-items:center;gap:12px">${svg('lune', 30, '#1F5A4A')}<span style="flex:1"><span style="display:block;font-weight:800;font-size:18px">La Sîra du Prophète ﷺ</span><span class="sub">${SIRA.length} chapitres et un quiz en famille</span></span>${svg('droite', 20, '#4A5C55')}</button>
   <h2>Mes dernières étoiles</h2>
@@ -552,6 +556,7 @@ function vParents() {
 function vSira() {
   const faits = Object.keys(data.sira || {}).length;
   return haut('La Sîra du Prophète ﷺ', 'Sa vie racontée aux enfants') + `
+  <button data-go="histoires" class="card" style="border:0;text-align:left;width:100%;margin-bottom:10px;display:flex;align-items:center;gap:12px">${svg('livre', 28, '#1F5A4A')}<span style="flex:1"><b>Belles histoires</b><br><span class="sub">Le Prophète ﷺ, ses compagnons et les prophètes</span></span>${svg('droite', 20, '#4A5C55')}</button>
   <div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:12px">${svg('quiz', 30, '#1F5A4A')}<span style="flex:1"><b>Un chapitre, puis un quiz en famille.</b><br><span class="sub" style="font-weight:500">${faits} quiz réussi${faits > 1 ? 's' : ''} sur ${SIRA.length}</span></span></div>
   ${SIRA.map((c, i) => `<button class="ligne" data-go="chap" data-c="${i}"><span class="num" style="background:${data.sira?.[c.id] != null ? '#CDEBDD' : '#FFE7B3'}">${i + 1}</span>
     <span style="flex:1"><span style="display:block;font-weight:800;font-size:17px;line-height:1.2">${c.titre}</span><span class="sub" style="font-weight:500">${c.quand}</span></span>${data.sira?.[c.id] != null ? `<span style="font-weight:800;color:var(--vert);font-size:14px;white-space:nowrap">${data.sira[c.id]}/3</span>` : svg('droite', 20, '#4A5C55')}</button>`).join('')}`;
@@ -601,8 +606,134 @@ function vQuiz() {
   </div>`;
 }
 
-const VUES = { sira: vSira, chap: vChap, quiz: vQuiz, accueil: vAccueil, sourates: vSourates, fiche: vFiche, recit: vRecit, histoires: vHistoires, histoire: vHistoire, parents: vParents };
-const ONGLET = { sira: 'sira', chap: 'sira', quiz: 'sira', accueil: 'accueil', sourates: 'sourates', fiche: 'sourates', recit: 'sourates', histoires: 'histoires', histoire: 'histoires', parents: 'parents' };
+// Douas du matin (adhkâr as-sabâh) : [arabe, phonétique, français, nombre de fois]
+const DOUAS = [
+  ['أصبحنا على فطرة الإسلام وعلى كلمة الإخلاص وعلى دين نبينا محمد صلى الله عليه وسلم وعلى ملة أبينا إبراهيم حنيفاً مسلماً وما كان من المشركين',
+   "Asbahnâ 'alâ fitrati l-islâm, wa 'alâ kalimati l-ikhlâs, wa 'alâ dîni nabiyyinâ Muhammadin sallallâhu 'alayhi wa sallam, wa 'alâ millati abînâ Ibrâhîma hanîfan musliman wa mâ kâna mina l-mushrikîn.",
+   "Nous voici au matin dans la nature saine de l'islam, sur la parole du monothéisme pur, sur la religion de notre Prophète Muhammad ﷺ et sur la voie de notre père Ibrâhîm, croyant sincère et soumis à Allah, qui n'était pas du nombre des associateurs.", 1],
+  ['اللهم فاطر السماوات والأرض عالم الغيب والشهادة، رب كل شيء ومليكه، أشهد أن لا إله إلا أنت، أعوذ بك من شر نفسي ومن شر الشيطان وشركه، وأن أقترف على نفسي سوءاً أو أجره إلى مسلم',
+   "Allâhumma fâtira s-samâwâti wa l-ard, 'âlima l-ghaybi wa sh-shahâdah, rabba kulli shay'in wa malîkah, ash-hadu an lâ ilâha illâ ant, a'ûdhu bika min sharri nafsî wa min sharri sh-shaytâni wa shirkih, wa an aqtarifa 'alâ nafsî sû'an aw ajurrahû ilâ muslim.",
+   "Ô Allah, Créateur des cieux et de la terre, Toi qui connais le caché et le visible, Seigneur et Possesseur de toute chose, j'atteste qu'il n'y a de divinité que Toi. Je cherche refuge auprès de Toi contre le mal de mon âme, contre le mal de Shaytân et de ce à quoi il appelle, et contre le fait de me faire du mal ou d'en causer à un musulman.", 1],
+  ['اللهم إنا نعوذ بك من أن نشرك بك شيئاً نعلمه ونستغفرك لما لا نعلمه',
+   "Allâhumma innâ na'ûdhu bika min an nushrika bika shay'an na'lamuh, wa nastaghfiruka limâ lâ na'lamuh.",
+   "Ô Allah, nous cherchons refuge auprès de Toi contre le fait de T'associer quoi que ce soit en le sachant, et nous Te demandons pardon pour ce que nous faisons sans le savoir.", 3],
+  ['سبحان الله وبحمده عدد خلقه ورضا نفسه وزنة عرشه ومداد كلماته',
+   "Subhâna llâhi wa bihamdih, 'adada khalqih, wa ridâ nafsih, wa zinata 'arshih, wa midâda kalimâtih.",
+   "Gloire et louange à Allah, autant que le nombre de Ses créatures, autant qu'il Lui plaît, autant que le poids de Son Trône et que l'encre de Ses paroles.", 3],
+  ['اللهم عافني في بدني، اللهم عافني في سمعي، اللهم عافني في بصري، لا إله إلا أنت. اللهم إني أعوذ بك من الكفر والفقر، وأعوذ بك من عذاب القبر، لا إله إلا أنت',
+   "Allâhumma 'âfinî fî badanî, Allâhumma 'âfinî fî sam'î, Allâhumma 'âfinî fî basarî, lâ ilâha illâ ant. Allâhumma innî a'ûdhu bika mina l-kufri wa l-faqr, wa a'ûdhu bika min 'adhâbi l-qabr, lâ ilâha illâ ant.",
+   "Ô Allah, accorde la santé à mon corps. Ô Allah, accorde la santé à mon ouïe. Ô Allah, accorde la santé à ma vue. Il n'y a de divinité que Toi. Ô Allah, je cherche refuge auprès de Toi contre la mécréance et la pauvreté, et contre le châtiment de la tombe. Il n'y a de divinité que Toi.", 3],
+  ['يا حي يا قيوم برحمتك أستغيث، أصلح لي شأني كله، ولا تكلني إلى نفسي طرفة عين',
+   "Yâ Hayyu yâ Qayyûm, bi-rahmatika astaghîth, aslih lî sha'nî kullah, wa lâ takilnî ilâ nafsî tarfata 'ayn.",
+   "Ô Toi le Vivant, Ô Toi qui subsistes par Toi-même, j'implore Ton secours par Ta miséricorde : arrange toutes mes affaires et ne me laisse pas à moi-même, ne serait-ce qu'un clin d'œil.", 3],
+  ['اللهم إني أسألك العفو والعافية في الدنيا والآخرة، اللهم إني أسألك العفو والعافية في ديني ودنياي وأهلي ومالي، اللهم استر عوراتي وآمن روعاتي، اللهم احفظني من بين يدي ومن خلفي وعن يميني وعن شمالي ومن فوقي، وأعوذ بعظمتك أن أغتال من تحتي',
+   "Allâhumma innî as'aluka l-'afwa wa l-'âfiyata fi d-dunyâ wa l-âkhirah. Allâhumma innî as'aluka l-'afwa wa l-'âfiyata fî dînî wa dunyâya wa ahlî wa mâlî. Allâhumma stur 'awrâtî wa âmin raw'âtî. Allâhumma hfaznî min bayni yadayya wa min khalfî, wa 'an yamînî wa 'an shimâlî, wa min fawqî, wa a'ûdhu bi-'azamatika an ughtâla min tahtî.",
+   "Ô Allah, je Te demande le pardon et la protection dans ce monde et dans l'au-delà. Ô Allah, je Te demande le pardon et la protection dans ma religion, ma vie, ma famille et mes biens. Ô Allah, cache mes défauts et rassure-moi quand j'ai peur. Ô Allah, protège-moi par-devant et par-derrière, à ma droite et à ma gauche, et d'en haut ; et je cherche refuge dans Ta grandeur contre un danger venant d'en bas.", 1],
+  ['اللهم ما أصبح بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك، فلك الحمد ولك الشكر',
+   "Allâhumma mâ asbaha bî min ni'matin aw bi-ahadin min khalqika fa-minka wahdaka lâ sharîka lak, fa-laka l-hamdu wa laka sh-shukr.",
+   "Ô Allah, tout bienfait que moi-même ou l'une de Tes créatures avons reçu ce matin vient de Toi seul, sans associé. À Toi la louange et à Toi la reconnaissance.", 1],
+  ['اللهم إني أعوذ بك من الهم والحزن، وأعوذ بك من العجز والكسل، وأعوذ بك من الجبن والبخل، وأعوذ بك من غلبة الدين وقهر الرجال',
+   "Allâhumma innî a'ûdhu bika mina l-hammi wa l-hazan, wa a'ûdhu bika mina l-'ajzi wa l-kasal, wa a'ûdhu bika mina l-jubni wa l-bukhl, wa a'ûdhu bika min ghalabati d-dayni wa qahri r-rijâl.",
+   "Ô Allah, je cherche refuge auprès de Toi contre le souci et la tristesse, contre l'incapacité et la paresse, contre la lâcheté et l'avarice, et contre le poids des dettes et la domination des hommes.", 3],
+  ['أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير. رب أسألك خير ما في هذا اليوم وخير ما بعده، وأعوذ بك من شر ما في هذا اليوم وشر ما بعده، رب أعوذ بك من الكسل وسوء الكبر، رب أعوذ بك من عذاب في النار وعذاب في القبر',
+   "Asbahnâ wa asbaha l-mulku lillâh, wa l-hamdu lillâh, lâ ilâha illa llâhu wahdahû lâ sharîka lah, lahu l-mulku wa lahu l-hamdu wa huwa 'alâ kulli shay'in qadîr. Rabbi as'aluka khayra mâ fî hâdha l-yawmi wa khayra mâ ba'dah, wa a'ûdhu bika min sharri mâ fî hâdha l-yawmi wa sharri mâ ba'dah. Rabbi a'ûdhu bika mina l-kasali wa sû'i l-kibar. Rabbi a'ûdhu bika min 'adhâbin fi n-nâri wa 'adhâbin fi l-qabr.",
+   "Nous voici au matin, et le royaume appartient à Allah. Louange à Allah. Il n'y a de divinité qu'Allah, Seul, sans associé ; à Lui la royauté, à Lui la louange, et Il est capable de toute chose. Seigneur, je Te demande le bien de ce jour et de ce qui suit, et je cherche refuge auprès de Toi contre le mal de ce jour et de ce qui suit. Seigneur, je cherche refuge auprès de Toi contre la paresse et les difficultés de la vieillesse. Seigneur, je cherche refuge auprès de Toi contre le châtiment du Feu et de la tombe.", 1],
+  ['اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي، وأبوء بذنبي، فاغفر لي فإنه لا يغفر الذنوب إلا أنت',
+   "Allâhumma anta rabbî lâ ilâha illâ ant, khalaqtanî wa ana 'abduk, wa ana 'alâ 'ahdika wa wa'dika mâ stata't. A'ûdhu bika min sharri mâ sana't. Abû'u laka bi-ni'matika 'alayya, wa abû'u bi-dhanbî, faghfir lî fa-innahû lâ yaghfiru dh-dhunûba illâ ant.",
+   "Ô Allah, Tu es mon Seigneur, il n'y a de divinité que Toi. Tu m'as créé et je suis Ton serviteur. Je reste fidèle à mon engagement envers Toi autant que je le peux. Je cherche refuge auprès de Toi contre le mal que j'ai fait. Je reconnais Tes bienfaits envers moi et je reconnais mes péchés : pardonne-moi, car nul ne pardonne les péchés à part Toi.", 1],
+  ['اللهم إني أصبحت أشهدك وأشهد حملة عرشك وملائكتك وجميع خلقك أنك أنت الله لا إله إلا أنت وحدك لا شريك لك، وأن محمداً عبدك ورسولك',
+   "Allâhumma innî asbahtu ush-hiduka wa ush-hidu hamalata 'arshik, wa malâ'ikataka wa jamî'a khalqik, annaka anta llâhu lâ ilâha illâ anta wahdaka lâ sharîka lak, wa anna Muhammadan 'abduka wa rasûluk.",
+   "Ô Allah, ce matin je Te prends à témoin, ainsi que les porteurs de Ton Trône, Tes anges et toutes Tes créatures, que Tu es Allah, qu'il n'y a de divinité que Toi, Seul, sans associé, et que Muhammad est Ton serviteur et Ton messager.", 4],
+  ['أعوذ بكلمات الله التامات من شر ما خلق',
+   "A'ûdhu bi-kalimâti llâhi t-tâmmâti min sharri mâ khalaq.",
+   "Je cherche refuge dans les paroles parfaites d'Allah contre le mal de ce qu'Il a créé.", 3],
+  ['أستغفر الله العظيم الذي لا إله إلا هو الحي القيوم وأتوب إليه',
+   "Astaghfiru llâha l-'azîma lladhî lâ ilâha illâ huwa l-hayyu l-qayyûmu wa atûbu ilayh.",
+   "Je demande pardon à Allah, l'Immense, en dehors de qui il n'y a pas de divinité, le Vivant, Celui qui subsiste par Lui-même, et je me repens à Lui.", 3],
+  ['حسبي الله لا إله إلا هو، عليه توكلت، وهو رب العرش العظيم',
+   "Hasbiya llâhu lâ ilâha illâ huwa, 'alayhi tawakkaltu, wa huwa rabbu l-'arshi l-'azîm.",
+   "Allah me suffit, il n'y a de divinité que Lui. En Lui je place ma confiance, et Il est le Seigneur du Trône immense.", 7],
+  ['لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير',
+   "Lâ ilâha illa llâhu wahdahû lâ sharîka lah, lahu l-mulku wa lahu l-hamdu, wa huwa 'alâ kulli shay'in qadîr.",
+   "Il n'y a de divinité qu'Allah, Seul, sans associé. À Lui la royauté, à Lui la louange, et Il est capable de toute chose.", 10],
+  ['اللهم صل وسلم وبارك على نبينا محمد',
+   "Allâhumma salli wa sallim wa bârik 'alâ nabiyyinâ Muhammad.",
+   "Ô Allah, prie sur notre Prophète Muhammad, accorde-lui la paix et bénis-le.", 10]
+];
+
+// Hadiths : [arabe, phonétique, français, source]
+const HADITHS = [
+  ['خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ', "Khayroukoum man ta'allama l-qour'âna wa 'allamah.", "Le meilleur d'entre vous est celui qui a appris le Coran et l'a enseigné.", 'Al-Bukhârî'],
+  ['الدِّينُ النَّصِيحَةُ', 'Ad-dînou n-nasîha.', "La religion, c'est le bon conseil.", 'Muslim'],
+  ['الصِّدْقُ يَهْدِي إِلَى الْبِرِّ', 'As-sidqou yahdî ila l-birr.', 'La véracité guide vers la piété.', 'Al-Bukhârî et Muslim'],
+  ['الْمُسْلِمُ أَخُو الْمُسْلِمِ', 'Al-mouslimou akhou l-mouslim.', 'Le musulman est le frère du musulman.', 'Al-Bukhârî et Muslim'],
+  ['كُلُّ مَعْرُوفٍ صَدَقَةٌ', "Koullou ma'roufin sadaqa.", 'Toute bonne action est une aumône.', 'Al-Bukhârî et Muslim'],
+  ['الرَّاحِمُونَ يَرْحَمُهُمُ الرَّحْمَٰنُ', 'Ar-râhimouna yarhamouhoumou r-Rahmân.', 'Ceux qui font miséricorde, le Tout Miséricordieux leur fera miséricorde.', 'Abû Dâwûd et At-Tirmidhî'],
+  ['مَنْ غَشَّ فَلَيْسَ مِنِّي', 'Man ghachcha falaysa minnî.', "Celui (ou celle) qui triche n'est pas des nôtres.", 'Muslim'],
+  ['الْحَيَاءُ مِنَ الْإِيمَانِ', "Al-hayâ'ou mina l-îmân.", 'La pudeur fait partie de la foi.', 'Al-Bukhârî et Muslim'],
+  ['الْكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ', 'Al-kalimatou t-tayyibatou sadaqa.', 'La bonne parole est une aumône.', 'Al-Bukhârî et Muslim'],
+  ['لَا يَدْخُلُ الْجَنَّةَ نَمَّامٌ', 'Lâ yadkhoulou l-jannata nammâm.', "Celui qui colporte les paroles pour semer la discorde n'entrera pas au Paradis.", 'Muslim']
+];
+
+// Lecture à voix haute avec la voix du téléphone
+function toast(t) { const el = document.getElementById('toast'); if (!el) return; el.textContent = t; el.style.display = t ? 'block' : 'none'; clearTimeout(toast.t); if (t) toast.t = setTimeout(() => { el.style.display = 'none'; }, 6000); }
+function parler(txt, langue) {
+  if (!('speechSynthesis' in window)) { toast("La lecture à voix haute n'est pas disponible sur ce navigateur."); return; }
+  arreter(); speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(txt);
+  u.lang = langue === 'ar' ? 'ar-SA' : 'fr-FR';
+  const v = speechSynthesis.getVoices().find((x) => x.lang.toLowerCase().startsWith(langue));
+  if (v) u.voice = v; else if (langue === 'ar') toast("Pas de voix arabe sur cet appareil : ajoute-la dans Réglages › Accessibilité › Contenu énoncé › Voix (iPhone) ou dans les réglages de synthèse vocale (Android).");
+  u.rate = langue === 'ar' ? 0.8 : 0.95;
+  speechSynthesis.speak(u);
+}
+try { speechSynthesis.getVoices(); } catch (e) {}
+const boutonsEcoute = (cle) => `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+  <button class="mini" data-dire="${cle}:ar"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Écouter en arabe</button>
+  <button class="mini" data-dire="${cle}:fr"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>En français</button></div>`;
+
+function vDouas() {
+  const c = etat.compteurs || {};
+  return haut('Douas du matin', 'Adhkâr as-sabâh') + `
+  <div class="card" style="background:#FFF3D6;margin-bottom:12px"><span style="color:#6B4600;font-weight:600">Touche le compteur à chaque fois que tu dis la doua. Quand il est plein, elle est faite !</span></div>
+  <div class="card" style="margin-bottom:10px">
+    <div style="display:flex;align-items:center;gap:10px"><span class="num" style="background:#FFE7B3">1</span><b style="flex:1">Âyat al-Kursî, Al-Ikhlâs, Al-Falaq et An-Nâs</b><span class="sub" style="white-space:nowrap">3 fois</span></div>
+    <p style="margin:6px 0 8px">Récite Âyat al-Kursî une fois, puis les trois dernières sourates trois fois.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">${[['kursi', 'Âyat al-Kursî'], [112, 'Al-Ikhlâs'], [113, 'Al-Falaq'], [114, 'An-Nâs']].map(([n, t]) => `<button class="mini" data-go="fiche" data-n="${n}">${t}</button>`).join('')}</div>
+  </div>
+  ${DOUAS.map(([ar, ph, fr, fois], i) => {
+    const k = c[i] || 0, fini = k >= fois;
+    return `<div class="card" style="margin-bottom:10px;${fini ? 'background:#EEF8F2' : ''}">
+      <div style="display:flex;align-items:center;gap:10px"><span class="num" style="background:${fini ? '#CDEBDD' : '#FFE7B3'}">${i + 2}</span><span class="sub" style="flex:1">${fois === 1 ? 'Une fois' : fois + ' fois'}</span>
+        <button data-compte="${i}" aria-label="Compteur : ${k} sur ${fois}" style="min-width:76px;height:46px;border-radius:14px;border:0;font-weight:800;font-size:16px;background:${fini ? '#1E7A55' : '#E3EDE6'};color:${fini ? '#fff' : '#1F5A4A'}">${fini ? '✓ ' : ''}${Math.min(k, fois)} / ${fois}</button></div>
+      <div class="ar" lang="ar" dir="rtl" style="font-size:24px;line-height:1.8;text-align:right;margin-top:8px">${ar}</div>
+      <p style="margin:6px 0 0;font-style:italic;color:#1F5A4A">${ph}</p>
+      <p style="margin:6px 0 0;color:var(--sub)">${fr}</p>
+      ${boutonsEcoute('d' + i)}
+    </div>`;
+  }).join('')}
+  <button class="big alt" data-recommencer style="width:100%">Recommencer les compteurs</button>`;
+}
+
+function vHadiths() {
+  const connus = data.hadiths || [];
+  return haut('Hadiths', 'Paroles du Prophète ﷺ') + `
+  <div class="card" style="background:#FFF3D6;margin-bottom:12px"><span style="color:#6B4600;font-weight:600">Apprends un hadith par cœur, puis touche « Je le connais » : tu gagnes une étoile !</span></div>
+  ${HADITHS.map(([ar, ph, fr, src], i) => {
+    const ok = connus.includes(i);
+    return `<div class="card" style="margin-bottom:10px;${ok ? 'background:#EEF8F2' : ''}">
+      <div style="display:flex;align-items:center;gap:10px"><span class="num" style="background:${ok ? '#CDEBDD' : '#D6E6FA'}">${i + 1}</span><span class="sub" style="flex:1">${src}</span>${ok ? etoile(24) : ''}</div>
+      <div class="ar" lang="ar" dir="rtl" style="font-size:30px;line-height:1.8;text-align:right;margin-top:6px;color:#1F5A4A">${ar}</div>
+      <p style="margin:4px 0 0;font-style:italic;color:#1F5A4A;font-weight:600">${ph}</p>
+      <p style="margin:6px 0 0;font-size:17px">${fr}</p>
+      ${boutonsEcoute('h' + i)}
+      <button class="mini" data-connu="${i}" aria-pressed="${ok}" style="margin-top:8px">${ok ? 'Je le connais ✓' : 'Je le connais'}</button>
+    </div>`;
+  }).join('')}`;
+}
+
+const VUES = { douas: vDouas, hadiths: vHadiths, sira: vSira, chap: vChap, quiz: vQuiz, accueil: vAccueil, sourates: vSourates, fiche: vFiche, recit: vRecit, histoires: vHistoires, histoire: vHistoire, parents: vParents };
+const ONGLET = { douas: 'douas', hadiths: 'hadiths', sira: 'sira', chap: 'sira', quiz: 'sira', accueil: 'accueil', sourates: 'sourates', fiche: 'sourates', recit: 'sourates', histoires: 'sira', histoire: 'sira', parents: 'parents' };
 
 // Enregistrements audio, gardés dans le navigateur de l'appareil (IndexedDB)
 let dbp = null;
@@ -682,7 +813,7 @@ function rendre() {
   if (etat.vue === 'recit' || etat.vue === 'parents') remplirAudio();
   if (etat.vue === 'recit' && verif.n === etat.n && verif.attendus.length) { comparer(); verifUI(); }
   const actif = ONGLET[etat.vue];
-  menu.innerHTML = [['accueil', 'maison', 'Accueil'], ['sourates', 'sourates', 'Sourates'], ['sira', 'lune', 'Sîra'], ['histoires', 'livre', 'Histoires'], ['parents', 'parents', 'Parents']]
+  menu.innerHTML = [['accueil', 'maison', 'Accueil'], ['sourates', 'sourates', 'Sourates'], ['douas', 'soleil', 'Douas'], ['hadiths', 'bulle', 'Hadiths'], ['sira', 'lune', 'Sîra'], ['parents', 'parents', 'Parents']]
     .map(([v, i, t]) => `<button data-go="${v}" ${actif === v ? 'aria-current="page"' : ''}>${svg(i)}${t}</button>`).join('');
   const p = document.getElementById('prenom');
   if (p) p.addEventListener('input', () => { data.prenom = p.value.trim(); sauver(); });
@@ -711,6 +842,10 @@ document.addEventListener('click', (e) => {
     if (etat.qi >= SIRA[etat.c].q.length) { const id = SIRA[etat.c].id; data.sira = data.sira || {}; if (etat.score >= 2) { data.sira[id] = Math.max(data.sira[id] ?? 0, etat.score); sauver(); } }
     rendre(); window.scrollTo(0, 0);
   }
+  else if (b.dataset.dire) { const [k, l] = b.dataset.dire.split(':'); const i = +k.slice(1); const src = k[0] === 'd' ? DOUAS[i] : HADITHS[i]; parler(l === 'ar' ? src[0] : src[2], l); }
+  else if (b.dataset.compte) { const i = +b.dataset.compte; etat.compteurs = etat.compteurs || {}; etat.compteurs[i] = Math.min((etat.compteurs[i] || 0) + 1, DOUAS[i][3]); const y = window.scrollY; rendre(); window.scrollTo(0, y); }
+  else if (b.hasAttribute('data-recommencer')) { etat.compteurs = {}; rendre(); }
+  else if (b.dataset.connu) { const i = +b.dataset.connu; data.hadiths = data.hadiths || []; data.hadiths = data.hadiths.includes(i) ? data.hadiths.filter((x) => x !== i) : [...data.hadiths, i]; sauver(); const y = window.scrollY; rendre(); window.scrollTo(0, y); }
   else if (b.hasAttribute('data-verif')) { verif.actif ? verifArreter() : verifDemarrer(); }
   else if (b.hasAttribute('data-micro')) { if (verif.actif) verifArreter(true); micro(); }
   else if (b.dataset.play) { jouer(etat.n, +b.dataset.play, false); }
@@ -736,7 +871,7 @@ document.addEventListener('click', (e) => {
   else if (b.hasAttribute('data-reset')) {
     document.getElementById('confirm').innerHTML = '<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;font-weight:700">Effacer toutes les étoiles ?</span><button class="big" data-reset-ok style="height:48px">Oui, effacer</button><button class="big alt" data-reset-non style="height:48px">Annuler</button></div>';
   }
-  else if (b.hasAttribute('data-reset-ok')) { data = { ...data, notes: {}, lues: [], histo: [], sira: {} }; sauver(); rendre(); }
+  else if (b.hasAttribute('data-reset-ok')) { data = { ...data, notes: {}, lues: [], histo: [], sira: {}, hadiths: [] }; sauver(); rendre(); }
   else if (b.hasAttribute('data-reset-non')) { document.getElementById('confirm').innerHTML = ''; }
 });
 
