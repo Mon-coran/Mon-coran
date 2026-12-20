@@ -1442,10 +1442,10 @@ function vTchap() {
 }
 
 // --- Mes prières : horaires (calcul local), calendrier hijri, Ramadan, cases à cocher, rappels ---
-const METHODES = { uoif: ['UOIF France (12°)', 12, 12, [-5, 5, 0, 5, 5]], f15: ['France (15°)', 15, 15, [0, 0, 0, 0, 0]], mwl: ['Ligue islamique mondiale (18° / 17°)', 18, 17, [0, 0, 0, 0, 0]] };
+const METHODES = { acmd: ['Mosquée ACMD Bergerac', 12, 12, [-5, 5, 1, 4, 6]], catte: ['Mosquée de la Catte Bergerac', 12, 12, [-6, 3, -1, 2, 4]], uoif: ['UOIF France (12°)', 12, 12, [-5, 5, 0, 5, 5]], f15: ['France (15°)', 15, 15, [0, 0, 0, 0, 0]], mwl: ['Ligue islamique mondiale (18° / 17°)', 18, 17, [0, 0, 0, 0, 0]] };
 const CLE_S = 'mon-coran-salat';
-let reglS = { lat: 44.8506, lng: 0.4823, lieu: 'Bergerac', methode: 'uoif', ajust: [-5, 5, 0, 5, 5], rappels: false };
-try { const s = JSON.parse(localStorage.getItem(CLE_S)) || {}; if (!s.ajust) { delete s.methode; } reglS = { ...reglS, ...s }; } catch (e) {}
+let reglS = { lat: 44.8506, lng: 0.4823, lieu: 'Bergerac', methode: 'acmd', ajust: [-5, 5, 1, 4, 6], rappels: false };
+try { const s = JSON.parse(localStorage.getItem(CLE_S)) || {}; if (!s.v2) { delete s.methode; delete s.ajust; s.v2 = 1; } reglS = { ...reglS, ...s }; } catch (e) {}
 const sauverS = () => { try { localStorage.setItem(CLE_S, JSON.stringify(reglS)); } catch (e) {} };
 const PRIERES = [['Fajr', 'الفَجْر'], ['Dhuhr', 'الظُّهْر'], ['‘Asr', 'العَصْر'], ['Maghrib', 'المَغْرِب'], ['‘Ichâ’', 'العِشَاء']];
 
@@ -1453,7 +1453,7 @@ const PRIERES = [['Fajr', 'الفَجْر'], ['Dhuhr', 'الظُّهْر'], ['�
 const rad = (d) => d * Math.PI / 180, deg = (r) => r * 180 / Math.PI;
 const fix = (a, b) => { a = a - b * Math.floor(a / b); return a < 0 ? a + b : a; };
 function horaires(date, lat = reglS.lat, lng = reglS.lng, meth = reglS.methode, aj = reglS.ajust || [0, 0, 0, 0, 0]) {
-  const [, fa, ia] = METHODES[meth] || METHODES.uoif;
+  const [, fa, ia] = METHODES[meth] || METHODES.acmd;
   const y = date.getFullYear(), m = date.getMonth() + 1, d = date.getDate();
   const tz = -new Date(y, m - 1, d, 12).getTimezoneOffset() / 60;
   let Y = y, M = m; if (M <= 2) { Y -= 1; M += 12; }
@@ -1520,7 +1520,7 @@ function carteJour(compact) {
   const rappel = courante >= 0 && !faites[courante] ? `<div class="pop" style="margin-top:10px;background:#FFE9D6;border-radius:14px;padding:10px 12px;font-weight:800;color:#A2441A">C'est l'heure de ${PRIERES[courante][0]} ! As-tu prié ? Coche quand c'est fait.</div>` : '';
   const hj = hijri(now);
   return `<div class="card" style="${compact ? '' : 'margin-bottom:12px'}">
-    <div style="display:flex;align-items:center;gap:10px">${svg('soleil', 26, '#B7791F')}<span style="flex:1"><b style="font-size:18px">Mes prières aujourd'hui</b><br><span class="sub" style="font-weight:600">${hj ? texteHijri(hj) + ' · ' : ''}${esc(reglS.lieu)}</span></span>${compact ? `<button class="mini" data-go="salat">Voir tout</button>` : ''}</div>
+    <div style="display:flex;align-items:center;gap:10px">${svg('soleil', 26, '#B7791F')}<span style="flex:1"><b style="font-size:18px">Mes prières aujourd'hui</b><br><span class="sub" style="font-weight:600">${hj ? texteHijri(hj) + ' · ' : ''}${reglS.lieu === 'Bergerac' && METHODES[reglS.methode] && ['acmd', 'catte'].includes(reglS.methode) ? METHODES[reglS.methode][0] : esc(reglS.lieu)}</span></span>${compact ? `<button class="mini" data-go="salat">Voir tout</button>` : ''}</div>
     <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px">${PRIERES.map(([n, ar], i) => { const ok = faites[i], dispo = t[i] <= m, act = i === courante && !ok;
       return `<button data-salat="${i}" aria-pressed="${!!ok}" aria-label="${n} à ${hm(t[i])}${ok ? ', faite' : dispo ? ', à cocher' : ', pas encore l\'heure'}" style="border-radius:16px;padding:8px 2px;min-height:86px;border:3px solid ${ok ? '#1E7A55' : act ? '#E07A3F' : '#DCE7DF'};background:${ok ? '#CDEBDD' : dispo ? '#fff' : '#F4F8F1'};color:var(--ink);opacity:${dispo || ok ? 1 : .6}">
         <div style="font-weight:800;font-size:14px">${n}</div><div class="ar" lang="ar" style="font-size:15px;color:#1F5A4A">${ar}</div><div style="font-weight:700;font-size:13px">${hm(t[i])}</div><div style="font-size:18px;line-height:1;margin-top:2px;color:#1E7A55">${ok ? '✓' : dispo ? '○' : ''}</div></button>`; }).join('')}</div>
@@ -1548,13 +1548,13 @@ function ongletJour() {
       ${notifOk ? `<button class="big ${reglS.rappels ? 'alt' : ''}" data-rappels style="width:100%">${reglS.rappels ? 'Rappels activés · désactiver' : 'Activer les rappels de prière'}</button>` : '<p style="margin:0">Ce téléphone ne permet pas les notifications de l\'appli.</p>'}
       <p class="sub" style="font-weight:500;margin:8px 0 0">À l'heure de chaque prière, une notification s'affiche si l'appli est ouverte ou vient d'être utilisée, et un rappel orange apparaît sur l'accueil tant que la prière n'est pas cochée. Sur iPhone, l'appli doit être ajoutée à l'écran d'accueil.</p></div>
     <div class="card"><div class="lab" style="color:var(--brun)">Réglages des horaires</div>
-      <label for="smeth" style="font-weight:700;display:block;margin-top:4px">Méthode de calcul</label>
+      <label for="smeth" style="font-weight:700;display:block;margin-top:4px">Mosquée ou méthode de calcul</label>
       <select id="smeth" style="width:100%;margin:4px 0 8px;min-height:46px;border-radius:14px;border:2px solid #DCE7DF;font-size:16px;padding:0 8px;background:#fff">${Object.entries(METHODES).map(([k, [n]]) => `<option value="${k}" ${k === reglS.methode ? 'selected' : ''}>${n}</option>`).join('')}</select>
       <div style="font-weight:700">Ajuster de quelques minutes</div>
       ${PRIERES.map(([n], i) => `<div style="display:flex;align-items:center;gap:8px;padding:4px 0"><span style="flex:1;font-weight:600">${n}</span><button class="mini" data-aj="${i}" data-d="-1" aria-label="${n} une minute plus tôt" style="width:44px">−</button><b style="width:58px;text-align:center">${(reglS.ajust[i] > 0 ? '+' : '') + reglS.ajust[i]} min</b><button class="mini" data-aj="${i}" data-d="1" aria-label="${n} une minute plus tard" style="width:44px">+</button></div>`).join('')}
       <div style="font-weight:700;margin-top:8px">Lieu : ${esc(reglS.lieu)}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="mini" data-geo>Utiliser ma position</button>${reglS.lieu !== 'Bergerac' ? '<button class="mini" data-bergerac>Revenir à Bergerac</button>' : ''}</div>
-      <p class="sub" style="font-weight:500;margin:8px 0 0">Les horaires sont calculés sur le téléphone, sans internet. Par défaut : UOIF 12° avec 5 minutes de précaution, comme la plupart des applis de prière en France. Ajustez si votre mosquée donne d'autres horaires.</p></div>`;
+      <p class="sub" style="font-weight:500;margin:8px 0 0">Les horaires sont calculés sur le téléphone, sans internet. Par défaut : les horaires de la mosquée ACMD de Bergerac (Mawaqit). Ils sont calculés sur le téléphone : il peut parfois y avoir 1 minute d'écart, ajustez avec − et + si besoin.</p></div>`;
 }
 function ongletCal() {
   const now = new Date(), hj = hijri(now);
