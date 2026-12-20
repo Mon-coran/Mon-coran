@@ -1,5 +1,5 @@
 // Mon Coran en histoires : fonctionne sans internet après une première visite.
-const CACHE = 'mon-coran-v11';
+const CACHE = 'mon-coran-v12';
 const FICHIERS = ['./', 'index.html', 'versets.json', 'manifest.json', 'icone-180.png', 'icone-192.png', 'icone-512.png'];
 
 self.addEventListener('install', (e) => {
