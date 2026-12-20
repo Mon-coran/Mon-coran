@@ -408,9 +408,10 @@ function vAccueil() {
     <button data-go="sourates" class="card" style="border:0;text-align:left;min-height:120px">${svg('sourates', 30, '#1F5A4A')}<div style="font-weight:800;font-size:18px;margin-top:6px">Mes sourates</div><div class="sub">Juz 29, 30 et plus</div></button>
     <button data-go="histoires" class="card" style="border:0;text-align:left;min-height:120px">${svg('livre', 30, '#1F5A4A')}<div style="font-weight:800;font-size:18px;margin-top:6px">Belles histoires</div><div class="sub">${HISTOIRES.length} histoires</div></button>
     <button data-go="douas" class="card" style="border:0;text-align:left;min-height:120px">${svg('soleil', 30, '#1F5A4A')}<div style="font-weight:800;font-size:18px;margin-top:6px">Douas du matin</div><div class="sub">${DOUAS.length + 1} invocations</div></button>
+    <button data-go="tajwid" class="card" style="border:0;text-align:left;min-height:120px">${svg('sourates', 30, '#7B4FB5')}<div style="font-weight:800;font-size:18px;margin-top:6px">Tajwid</div><div class="sub">${LECONS.length} leçons</div></button>
+    <button data-go="sira" class="card" style="border:0;text-align:left;min-height:120px">${svg('lune', 30, '#1F5A4A')}<div style="font-weight:800;font-size:18px;margin-top:6px">La Sîra</div><div class="sub">${SIRA.length} chapitres et quiz</div></button>
     <button data-go="hadiths" class="card" style="border:0;text-align:left;min-height:120px">${svg('bulle', 30, '#1F5A4A')}<div style="font-weight:800;font-size:18px;margin-top:6px">Hadiths</div><div class="sub">${HADITHS.length} paroles du Prophète ﷺ</div></button>
   </div>
-  <button data-go="sira" class="card" style="border:0;text-align:left;width:100%;margin-top:10px;display:flex;align-items:center;gap:12px">${svg('lune', 30, '#1F5A4A')}<span style="flex:1"><span style="display:block;font-weight:800;font-size:18px">La Sîra du Prophète ﷺ</span><span class="sub">${SIRA.length} chapitres et un quiz en famille</span></span>${svg('droite', 20, '#4A5C55')}</button>
   <h2>Mes dernières étoiles</h2>
   <div class="pile">${(data.histo || []).slice(0, 4).map((n) => { const s = sour(n), v = data.notes[n]; return s && v ? `<button class="ligne" data-go="fiche" data-n="${s.n}"><span class="num" style="background:#CDEBDD">${s.n}</span><span style="flex:1;font-weight:700">${s.fr}</span>${etoiles(v, 18)}</button>` : ''; }).join('') || '<div class="card sub">Récite ta première sourate pour gagner des étoiles !</div>'}</div>`;
 }
@@ -418,6 +419,7 @@ function vAccueil() {
 function vSourates() {
   const liste = SOURATES.filter((s) => s.juz === etat.juz);
   return haut('Mes sourates', 'Fiches animées') + `
+  <button data-go="tajwid" class="card" style="border:0;text-align:left;width:100%;margin-bottom:10px;display:flex;align-items:center;gap:12px;background:#ECE3F7">${svg('bulle', 28, '#7B4FB5')}<span style="flex:1"><b>Leçons de tajwid</b><br><span class="sub">Points de sortie des lettres et règles</span></span>${svg('droite', 20, '#4A5C55')}</button>
   <div class="tabs" role="group" aria-label="Choisir le juz"><button data-juz="29" aria-pressed="${etat.juz === 29}">Juz 29</button><button data-juz="30" aria-pressed="${etat.juz === 30}">Juz 30</button><button data-juz="autres" aria-pressed="${etat.juz === 'autres'}">Autres</button></div>
   ${liste.map((s) => `<button class="ligne" data-go="fiche" data-n="${s.n}"><span class="num" style="background:${s.lieu === D ? '#D6E6FA' : '#FFE7B3'}">${s.badge ?? s.n}</span>
     <span style="flex:1"><span style="display:block;font-weight:700;line-height:1.2">${s.fr}</span><span class="sub" style="font-weight:500">${s.sens} · ${s.v} versets</span>${data.notes[s.n] ? '<br>' + etoiles(data.notes[s.n], 14) : ''}</span>
@@ -732,8 +734,114 @@ function vHadiths() {
   }).join('')}`;
 }
 
-const VUES = { douas: vDouas, hadiths: vHadiths, sira: vSira, chap: vChap, quiz: vQuiz, accueil: vAccueil, sourates: vSourates, fiche: vFiche, recit: vRecit, histoires: vHistoires, histoire: vHistoire, parents: vParents };
-const ONGLET = { douas: 'douas', hadiths: 'hadiths', sira: 'sira', chap: 'sira', quiz: 'sira', accueil: 'accueil', sourates: 'sourates', fiche: 'sourates', recit: 'sourates', histoires: 'sira', histoire: 'sira', parents: 'parents' };
+// Tajwid : points de sortie (makhârij) et règles, avec exemples récités (sourate, verset)
+const ZONES = [
+  { n: 1, ar: 'الجَوْف', fr: 'Le vide de la bouche et de la gorge', lettres: ['ا', 'و', 'ي'], note: 'Les lettres de prolongation (madd) : le son sort de tout l\'intérieur de la bouche.', c: '#2E7BC4', bg: '#DDEBF8' },
+  { n: 2, ar: 'الحَلْق', fr: 'La gorge', lettres: ['ء', 'ه', 'ع', 'ح', 'غ', 'خ'], note: 'Du fond de la gorge (ء ه), du milieu (ع ح), puis du haut, près de la bouche (غ خ).', c: '#C0392B', bg: '#F9E0DE' },
+  { n: 3, ar: 'اللِّسَان', fr: 'La langue', lettres: ['ق', 'ك', 'ج', 'ش', 'ي', 'ض', 'ل', 'ن', 'ر', 'ط', 'د', 'ت', 'ص', 'ز', 'س', 'ظ', 'ذ', 'ث'], note: 'La langue touche différents endroits : le palais, les dents, les gencives.', c: '#2E8B57', bg: '#DDF1E5' },
+  { n: 4, ar: 'الشَّفَتَان', fr: 'Les deux lèvres', lettres: ['ف', 'و', 'ب', 'م'], note: 'ف : les dents du haut touchent la lèvre du bas. ب م : les lèvres se ferment. و : les lèvres s\'arrondissent.', c: '#B7791F', bg: '#FBEFD5' },
+  { n: 5, ar: 'الخَيْشُوم', fr: 'La cavité nasale', lettres: ['ن', 'م'], note: 'C\'est d\'ici que sort la ghunna, le petit son du nez du nûn et du mîm.', c: '#7B4FB5', bg: '#ECE3F7' }
+];
+const LECONS = [
+  { titre: 'Les points de sortie des lettres', ar: 'مَخَارِجُ الْحُرُوف', sous: 'Les 5 grandes zones', zones: true },
+  { titre: 'Le nûn sâkin et le tanwîn', ar: 'أَحْكَامُ النُّونِ السَّاكِنَةِ وَالتَّنْوِين', sous: '4 règles',
+    intro: "Le nûn sâkin, c'est un ن sans voyelle (نْ). Le tanwîn, ce sont les doubles voyelles ـً ـٍ ـٌ, qui font aussi un son « n ». La règle à appliquer dépend de la lettre qui vient juste après.",
+    regles: [
+      { nom: 'Al-Izhâr', ar: 'الإِظْهَار', sens: 'Clarification', lettres: ['ء', 'ه', 'ع', 'ح', 'غ', 'خ'], duree: 'Pas de ghunna', expl: "Devant les 6 lettres de la gorge, on prononce le « n » clairement, sans le faire traîner dans le nez.", ex: [['مِنْ خَوْفٍ', 106, 4], ['نَارٌ حَامِيَةٌ', 101, 11]] },
+      { nom: 'Al-Idghâm avec ghunna', ar: 'الإِدْغَامُ بِغُنَّة', sens: 'Assimilation (fusion) avec nasillement', lettres: ['ي', 'ن', 'م', 'و'], duree: 'Ghunna : 2 temps', expl: "Devant ي ن م و (le mot « yanmou » يَنْمُو), le « n » se fond dans la lettre suivante, avec un son du nez qui dure 2 temps.", ex: [['فَمَنْ يَعْمَلْ', 99, 7]] },
+      { nom: 'Al-Idghâm sans ghunna', ar: 'الإِدْغَامُ بِغَيْرِ غُنَّة', sens: 'Assimilation (fusion) sans nasillement', lettres: ['ل', 'ر'], duree: 'Pas de ghunna', expl: "Devant ل et ر, le « n » disparaît complètement dans la lettre suivante, sans son du nez.", ex: [['وَيْلٌ لِكُلِّ', 104, 1], ['عِيشَةٍ رَاضِيَةٍ', 101, 7]] },
+      { nom: 'Al-Iqlâb', ar: 'الإِقْلَاب', sens: 'Substitution', lettres: ['ب'], duree: 'Ghunna : 2 temps', expl: "Devant ب, le « n » se transforme en « m », avec la ghunna de 2 temps. Dans le Coran, un petit م est souvent écrit au-dessus.", ex: [['لَيُنْبَذَنَّ', 104, 4]] },
+      { nom: 'Al-Ikhfâ', ar: 'الإِخْفَاء', sens: 'Dissimulation', lettres: ['ت', 'ث', 'ج', 'د', 'ذ', 'ز', 'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ف', 'ق', 'ك'], duree: 'Ghunna : 2 temps', expl: "Devant les 15 lettres restantes, le « n » est à moitié caché : la langue se prépare pour la lettre suivante et le son passe par le nez pendant 2 temps.", ex: [['مِنْ شَرِّ', 113, 2], ['مِنْ جُوعٍ', 106, 4]] }
+    ] },
+  { titre: 'Le mîm sâkin', ar: 'أَحْكَامُ الْمِيمِ السَّاكِنَة', sous: '3 règles',
+    intro: "Le mîm sâkin, c'est un م sans voyelle (مْ). Lui aussi change selon la lettre qui suit.",
+    regles: [
+      { nom: 'Al-Ikhfâ shafawî', ar: 'الإِخْفَاءُ الشَّفَوِي', sens: 'Dissimulation des lèvres', lettres: ['ب'], duree: 'Ghunna : 2 temps', expl: "Devant ب, on ferme doucement les lèvres et on garde le son du nez 2 temps.", ex: [['تَرْمِيهِمْ بِحِجَارَةٍ', 105, 4]] },
+      { nom: 'Al-Idghâm shafawî', ar: 'الإِدْغَامُ الشَّفَوِي', sens: 'Fusion des lèvres', lettres: ['م'], duree: 'Ghunna : 2 temps', expl: "Devant un autre م, les deux م se fondent en un seul, avec la ghunna de 2 temps.", ex: [['عَلَيْهِمْ مُؤْصَدَةٌ', 104, 8]] },
+      { nom: 'Al-Izhâr shafawî', ar: 'الإِظْهَارُ الشَّفَوِي', sens: 'Clarification des lèvres', lettres: ['les 26 autres lettres'], duree: 'Pas de ghunna', expl: "Devant toutes les autres lettres, on prononce le م clairement, sans le faire traîner.", ex: [['أَلَمْ تَرَ', 105, 1]] }
+    ] },
+  { titre: 'La ghunna', ar: 'الغُنَّة', sous: 'نّ et مّ',
+    intro: "Quand le ن ou le م porte une chadda (نّ, مّ), on garde toujours le son du nez pendant 2 temps.",
+    regles: [
+      { nom: 'Nûn et mîm avec chadda', ar: 'النُّونُ وَالْمِيمُ الْمُشَدَّدَتَان', sens: 'Le son du nez obligatoire', lettres: ['نّ', 'مّ'], duree: 'Ghunna : 2 temps', expl: "Exemples très fréquents : إِنَّ (inna) et ثُمَّ (thoumma). On compte 2 temps sur le nn ou le mm.", ex: [['إِنَّ الْإِنْسَانَ', 103, 2], ['ثُمَّ كَلَّا', 102, 4]] }
+    ] },
+  { titre: 'La qalqala', ar: 'القَلْقَلَة', sous: 'L\'écho', 
+    intro: "La qalqala, c'est un petit rebond, comme un écho, sur certaines lettres quand elles n'ont pas de voyelle.",
+    regles: [
+      { nom: 'Les 5 lettres de la qalqala', ar: 'قُطْبُ جَدٍّ', sens: 'Pour s\'en souvenir : « qoutbou jaddin »', lettres: ['ق', 'ط', 'ب', 'ج', 'د'], duree: 'Un petit rebond', expl: "Quand l'une de ces lettres est sâkina (sans voyelle) ou quand on s'arrête dessus, on la fait rebondir légèrement. Le rebond est plus fort à la fin d'un verset.", ex: [['لَمْ يَلِدْ', 112, 3], ['الْفَلَقِ', 113, 1]] }
+    ] },
+  { titre: 'Le lâm de « al »', ar: 'اللَّامُ الشَّمْسِيَّةُ وَالْقَمَرِيَّة', sous: 'Lunaire ou solaire',
+    intro: "Le « al » (ال) au début d'un mot se prononce, ou disparaît, selon la première lettre du mot.",
+    regles: [
+      { nom: 'Le lâm lunaire', ar: 'اللَّامُ الْقَمَرِيَّة', sens: 'On prononce le lâm', lettres: ['ا', 'ب', 'غ', 'ح', 'ج', 'ك', 'و', 'خ', 'ف', 'ع', 'ق', 'ي', 'م', 'ه'], duree: 'Le ل se prononce', expl: "Devant ces 14 lettres (« ibghi hajjaka wa khaf 'aqîmah »), on entend bien le ل, comme dans الْقَمَر (al-qamar).", ex: [['الْفَلَقِ', 113, 1]] },
+      { nom: 'Le lâm solaire', ar: 'اللَّامُ الشَّمْسِيَّة', sens: 'Le lâm disparaît', lettres: ['ت', 'ث', 'د', 'ذ', 'ر', 'ز', 'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ل', 'ن'], duree: 'Le ل ne se prononce pas', expl: "Devant ces 14 lettres, le ل ne se prononce pas et la lettre suivante est doublée (chadda), comme dans الشَّمْس (ach-chams).", ex: [['النَّاسِ', 114, 1]] }
+    ] },
+  { titre: 'Le madd naturel', ar: 'المَدُّ الطَّبِيعِي', sous: '2 temps',
+    intro: "Les lettres ا و ي (celles de la zone الجَوْف) servent à allonger le son.",
+    regles: [
+      { nom: 'Le madd tabî\'î', ar: 'المَدُّ الطَّبِيعِي', sens: 'L\'allongement naturel', lettres: ['ا', 'و', 'ي'], duree: '2 temps', expl: "ا après une fatha, و après une damma, ي après une kasra : on allonge le son sur 2 temps, ni plus, ni moins.", ex: [['قُلْ يَا أَيُّهَا', 109, 1]] }
+    ] }
+];
+
+function ecouterVerset(s, a) {
+  arreter(); try { speechSynthesis.cancel(); } catch (e) {}
+  audio.src = `https://everyayah.com/data/Alafasy_64kbps/${pad(s)}${pad(a)}.mp3`;
+  audio.play().catch(() => toast("Le son n'a pas pu démarrer. Vérifie le volume et la connexion internet."));
+}
+const nomSourate = (s) => (SOURATES.find((x) => x.n === s) || {}).fr || 'Sourate ' + s;
+const puce = (l, c, bg) => l.length > 2 ? `<span style="padding:6px 12px;border-radius:12px;background:${bg};color:${c};font-weight:700">${l}</span>`
+  : `<button data-lettre="${l}" aria-label="Écouter la lettre ${l}" style="min-width:48px;height:48px;border-radius:14px;border:0;background:${bg};color:${c};font:700 28px Amiri,serif">${l}</button>`;
+
+const schemaBouche = `<svg viewBox="0 0 320 220" role="img" aria-label="Schéma de la tête vue de côté avec les 5 zones de sortie des lettres" style="width:100%;max-width:420px;display:block;margin:0 auto">
+  <path d="M60 210 C60 150 40 140 40 120 C40 105 30 100 34 92 C38 84 30 70 40 60 C60 20 120 10 170 14 C240 20 280 70 280 130 C280 170 250 190 240 210 Z" fill="#F6E3D3" stroke="#C9A58A" stroke-width="2"/>
+  <path d="M70 70 Q120 50 190 62 Q170 80 80 82 Z" fill="#ECE3F7" stroke="#7B4FB5" stroke-width="2"/>
+  <path d="M62 100 Q120 88 200 96 Q200 140 160 140 Q100 140 62 118 Z" fill="#DDEBF8" stroke="#2E7BC4" stroke-width="2"/>
+  <path d="M74 118 Q120 104 180 112 Q180 132 120 134 Q90 133 74 122 Z" fill="#DDF1E5" stroke="#2E8B57" stroke-width="2"/>
+  <path d="M200 96 Q214 130 212 210 L232 210 Q236 130 222 92 Z" fill="#F9E0DE" stroke="#C0392B" stroke-width="2"/>
+  <circle cx="42" cy="110" r="9" fill="#FBEFD5" stroke="#B7791F" stroke-width="2"/>
+  ${[[1, 130, 92, '#2E7BC4'], [2, 236, 160, '#C0392B'], [3, 120, 152, '#2E8B57'], [4, 20, 110, '#B7791F'], [5, 130, 46, '#7B4FB5']].map(([n, x, y, c]) => `<circle cx="${x}" cy="${y}" r="12" fill="${c}"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Baloo 2, sans-serif">${n}</text>`).join('')}
+</svg>`;
+
+function vTajwid() {
+  return haut('Leçons de tajwid', 'Bien réciter le Coran', 'sourates') + `
+  <div class="card" style="background:#FFF3D6;margin-bottom:12px"><span style="color:#6B4600;font-weight:600">Chaque leçon a des exemples tirés des sourates de l'appli : appuie sur ▶ pour les écouter récités par Mishary Alafasy.</span></div>
+  ${LECONS.map((l, i) => `<button class="ligne" data-go="lecon" data-l="${i}"><span class="num" style="background:#D6E6FA">${i + 1}</span>
+    <span style="flex:1"><span style="display:block;font-weight:800;font-size:17px;line-height:1.2">${l.titre}</span><span class="ar" lang="ar" style="display:block;font-size:19px;color:#1F5A4A">${l.ar}</span><span class="sub" style="font-weight:500">${l.sous}</span></span>${svg('droite', 20, '#4A5C55')}</button>`).join('')}`;
+}
+
+function vLecon() {
+  const l = LECONS[etat.l], N = LECONS.length;
+  let corps = '';
+  if (l.zones) {
+    corps = `<div class="card">${schemaBouche}<p style="margin:8px 0 0">Chaque lettre arabe sort d'un endroit précis : c'est son <b>point de sortie</b> (makhraj). Il y a 5 grandes zones. Touche une lettre pour l'écouter.</p></div>
+    ${ZONES.map((z) => `<div class="card" style="border-left:0;background:${z.bg}">
+      <div style="display:flex;align-items:center;gap:10px"><span class="num" style="background:${z.c};color:#fff">${z.n}</span><span style="flex:1"><b style="font-size:17px">${z.fr}</b></span><span class="ar" lang="ar" style="font-size:26px;color:${z.c}">${z.ar}</span></div>
+      <div lang="ar" dir="rtl" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">${z.lettres.map((x) => puce(x, z.c, '#fff')).join('')}</div>
+      <p style="margin:0">${z.note}</p></div>`).join('')}`;
+  } else {
+    corps = `<div class="card"><p style="margin:0">${l.intro}</p></div>
+    ${l.regles.map((r, j) => `<div class="card">
+      <div style="display:flex;align-items:center;gap:10px"><span class="num" style="background:#FFE7B3">${j + 1}</span><span style="flex:1"><b style="font-size:18px">${r.nom}</b><br><span class="sub" style="font-weight:500">${r.sens}</span></span><span class="ar" lang="ar" style="font-size:22px;color:#1F5A4A">${r.ar}</span></div>
+      <div lang="ar" dir="rtl" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">${r.lettres.map((x) => puce(x, '#1F5A4A', '#E3EDE6')).join('')}</div>
+      <p style="margin:0">${r.expl}</p>
+      <div style="margin-top:8px;font-weight:800;color:#9A5418">${r.duree}</div>
+      ${r.ex.map(([ar, s, a]) => `<div style="display:flex;align-items:center;gap:10px;margin-top:10px;background:#F4F8F1;border-radius:14px;padding:8px 10px">
+        <button class="mini" data-verset="${s}:${a}" aria-label="Écouter l'exemple ${nomSourate(s)} verset ${a}" style="flex:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button>
+        <span style="flex:1"><span class="ar" lang="ar" dir="rtl" style="display:block;font-size:26px;text-align:right">${ar}</span><span class="sub" style="font-weight:500">${nomSourate(s)}, verset ${a}</span></span></div>`).join('')}
+    </div>`).join('')}`;
+  }
+  return haut(l.titre, 'Leçon ' + (etat.l + 1) + ' sur ' + N, 'tajwid') + `<div class="pile">
+    <div class="ar" lang="ar" style="font-size:28px;color:#1F5A4A;text-align:center">${l.ar}</div>
+    ${corps}
+    <div style="display:flex;gap:10px">
+      <button class="big alt" data-go="lecon" data-l="${(etat.l + N - 1) % N}" aria-label="Leçon précédente" style="width:58px;padding:0">${svg('gauche', 22)}</button>
+      <button class="big" data-go="tajwid" style="flex:1">Toutes les leçons</button>
+      <button class="big alt" data-go="lecon" data-l="${(etat.l + 1) % N}" aria-label="Leçon suivante" style="width:58px;padding:0">${svg('droite', 22)}</button>
+    </div></div>`;
+}
+
+const VUES = { tajwid: vTajwid, lecon: vLecon, douas: vDouas, hadiths: vHadiths, sira: vSira, chap: vChap, quiz: vQuiz, accueil: vAccueil, sourates: vSourates, fiche: vFiche, recit: vRecit, histoires: vHistoires, histoire: vHistoire, parents: vParents };
+const ONGLET = { tajwid: 'sourates', lecon: 'sourates', douas: 'douas', hadiths: 'hadiths', sira: 'sira', chap: 'sira', quiz: 'sira', accueil: 'accueil', sourates: 'sourates', fiche: 'sourates', recit: 'sourates', histoires: 'sira', histoire: 'sira', parents: 'parents' };
 
 // Enregistrements audio, gardés dans le navigateur de l'appareil (IndexedDB)
 let dbp = null;
@@ -829,6 +937,7 @@ document.addEventListener('click', (e) => {
     if (b.dataset.n) { extra.n = cle(b.dataset.n); if (b.dataset.go === 'fiche') { data.derniere = extra.n; sauver(); } }
     if (b.dataset.h) extra.h = b.dataset.h;
     if (b.dataset.c) extra.c = +b.dataset.c;
+    if (b.dataset.l) extra.l = +b.dataset.l;
     if (b.dataset.go === 'quiz') { extra.qi = 0; extra.rep = null; extra.score = 0; }
     if (b.dataset.go === 'recit') { extra.note = 0; extra.fini = false; extra.cache = true; extra.vus = []; }
     if (b.dataset.go === 'sourates' && etat.n) extra.juz = sour(etat.n)?.juz || etat.juz;
@@ -842,6 +951,8 @@ document.addEventListener('click', (e) => {
     if (etat.qi >= SIRA[etat.c].q.length) { const id = SIRA[etat.c].id; data.sira = data.sira || {}; if (etat.score >= 2) { data.sira[id] = Math.max(data.sira[id] ?? 0, etat.score); sauver(); } }
     rendre(); window.scrollTo(0, 0);
   }
+  else if (b.dataset.verset) { const [s, a] = b.dataset.verset.split(':').map(Number); ecouterVerset(s, a); }
+  else if (b.dataset.lettre) { parler(b.dataset.lettre, 'ar'); }
   else if (b.dataset.dire) { const [k, l] = b.dataset.dire.split(':'); const i = +k.slice(1); const src = k[0] === 'd' ? DOUAS[i] : HADITHS[i]; parler(l === 'ar' ? src[0] : src[2], l); }
   else if (b.dataset.compte) { const i = +b.dataset.compte; etat.compteurs = etat.compteurs || {}; etat.compteurs[i] = Math.min((etat.compteurs[i] || 0) + 1, DOUAS[i][3]); const y = window.scrollY; rendre(); window.scrollTo(0, y); }
   else if (b.hasAttribute('data-recommencer')) { etat.compteurs = {}; rendre(); }
