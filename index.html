@@ -462,7 +462,7 @@ const etoile = (s, on = true) => `<svg width="${s}" height="${s}" viewBox="0 0 2
 const etoiles = (n, s = 16) => `<span class="etoiles" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 3">${[1,2,3].map((i) => etoile(s, i <= n)).join('')}</span>`;
 
 const CLE = 'coran-enfants-v1', CLE2 = 'coran-enfants-profils';
-const VIDE = () => ({ prenom: '', notes: {}, lues: [], histo: [], sira: {}, hadiths: [], quizH: {}, quizT: {}, journal: [], objectif: 5, derniere: 105 });
+const VIDE = () => ({ prenom: '', defis: [], partiel: {}, notes: {}, lues: [], histo: [], sira: {}, hadiths: [], quizH: {}, quizT: {}, journal: [], objectif: 5, derniere: 105 });
 let profils = { actif: 0, liste: [], code: '' };
 try {
   const p = JSON.parse(localStorage.getItem(CLE2));
@@ -598,6 +598,7 @@ function vAccueil() {
     <div class="barre" style="margin-top:14px;width:62%"><i style="width:${pct}%"></i></div>
     <div style="font-size:14px;margin-top:6px;color:#D9EDE5;position:relative">${valides} sourate${valides > 1 ? 's' : ''} validée${valides > 1 ? 's' : ''} sur ${SOURATES.length}</div>
   </button>
+  ${(data.defis || []).filter((f) => !f.donne).length ? `<h2>Mes défis</h2><div class="pile">${data.defis.filter((f) => !f.donne).map((f) => carteDefi(f, false)).join('')}</div>` : ''}
   <h2>Que veux-tu faire ?</h2>
   <div class="grid2">
     <button data-go="sourates" class="card" style="border:0;text-align:left;min-height:120px">${svg('sourates', 30, '#1F5A4A')}<div style="font-weight:800;font-size:18px;margin-top:6px">Mes sourates</div><div class="sub">Juz 28, 29, 30 et plus</div></button>
@@ -634,6 +635,7 @@ function vFiche() {
     <div class="card"><div class="lab" style="color:var(--bleu)">Quand ?</div><div style="font-weight:700;line-height:1.2">${s.quand}</div></div></div>
     <div class="card"><div class="lab" style="color:var(--brun)">L'histoire de la sourate</div><p style="margin:4px 0 0">${s.histoire}</p></div>
     <div class="lecon">${etoile(26)}<div><div class="lab" style="color:#6B4600">Ma leçon</div><div style="font-weight:700;color:#4A3608;line-height:1.3">${s.lecon}</div></div></div>
+    ${!data.notes[s.n] && data.partiel[s.n] ? `<div class="card" style="font-weight:700">Appris jusqu'au verset ${data.partiel[s.n]} sur ${s.v}</div>` : ''}
     ${data.notes[s.n] ? `<div class="card" style="display:flex;align-items:center;gap:10px"><span style="flex:1;font-weight:700">Déjà récitée</span>${etoiles(data.notes[s.n], 20)}</div>` : ''}
     <div class="card"><div class="lab" style="color:var(--vert)">Les versets</div>${outilsVersets(s.n, false)}${versets(s.n, false)}</div>
     <div style="display:flex;gap:10px">
@@ -741,18 +743,100 @@ const BADGES = [
   ['Petit muhaddith', (d) => (d.hadiths || []).length >= 5], ['Tous les hadiths', (d) => (d.hadiths || []).length >= HADITHS.length],
   ['Historien de la Sîra', (d) => Object.keys(d.sira || {}).length >= SIRA.length], ['Champion du tajwid', (d) => Object.keys(d.quizT || {}).length >= LECONS.length]
 ];
+// --- Défis créés par les parents ---
+const TYPES_DEFI = {
+  sourate: { nom: 'Réciter une sourate', compte: null },
+  histoires: { nom: 'Lire des histoires', compte: (d) => d.lues.length, unite: 'histoire' },
+  hadiths: { nom: 'Apprendre des hadiths', compte: (d) => (d.hadiths || []).length, unite: 'hadith' },
+  sira: { nom: 'Réussir des quiz de la Sîra', compte: (d) => Object.keys(d.sira || {}).length, unite: 'quiz' },
+  quiz: { nom: 'Réussir des quiz (histoires, tajwid)', compte: (d) => Object.keys(d.quizH || {}).length + Object.keys(d.quizT || {}).length, unite: 'quiz' },
+  etoiles: { nom: 'Gagner des étoiles', compte: (d) => totalDe(d), unite: 'étoile' }
+};
+function avancementDefi(f, d = data) {
+  if (f.type === 'sourate') { const s = sour(f.n); const fait = (d.notes[f.n] || 0) >= f.nb; return { fait, actuel: Math.min(d.notes[f.n] || 0, f.nb), total: f.nb, titre: 'Réciter ' + (s ? s.fr : '') + ' (' + f.nb + ' étoile' + (f.nb > 1 ? 's' : '') + ')' }; }
+  const T = TYPES_DEFI[f.type], actuel = Math.max(0, Math.min(f.nb, T.compte(d) - f.debut));
+  return { fait: actuel >= f.nb, actuel, total: f.nb, titre: T.nom.replace(/des /, f.nb + ' ').replace('Gagner ' + f.nb + ' étoiles', 'Gagner ' + f.nb + ' étoiles') };
+}
+const titreDefi = (f) => { if (f.type === 'sourate') return avancementDefi(f).titre; const T = TYPES_DEFI[f.type]; return T.nom.split(' ')[0] + ' ' + f.nb + ' ' + T.unite + (f.nb > 1 && T.unite !== 'quiz' ? 's' : '') + (f.type === 'quiz' ? ' (histoires ou tajwid)' : f.type === 'sira' ? ' de la Sîra' : ''); };
+const dateCourte = (s) => new Date(s + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+function carteDefi(f, parent) {
+  const a = avancementDefi(f), pct = Math.round(a.actuel / a.total * 100);
+  const retard = f.fin && !a.fait && new Date(f.fin + 'T23:59') < new Date();
+  return `<div class="card" style="${a.fait ? 'background:#EEF8F2' : ''}">
+    <div style="display:flex;align-items:center;gap:10px">${svg('quiz', 26, a.fait ? '#1E7A55' : '#B7791F')}<span style="flex:1"><b>${esc(titreDefi(f))}</b>${f.fin ? `<br><span class="sub" style="font-weight:500;${retard ? 'color:#A2441A' : ''}">${retard ? 'Date dépassée : ' : 'Avant '}${dateCourte(f.fin)}</span>` : ''}</span><b style="color:var(--vert)">${a.actuel}/${a.total}</b></div>
+    <div class="barre" style="margin-top:8px;background:#E3EDE6"><i style="width:${pct}%"></i></div>
+    ${f.recompense ? `<p style="margin:8px 0 0">🎁 Récompense : <b>${esc(f.recompense)}</b></p>` : ''}
+    ${a.fait ? `<p style="margin:6px 0 0;font-weight:800;color:#1E7A55">Défi réussi, machâ’Allah !${f.donne ? ' Récompense reçue.' : ''}</p>` : ''}
+    ${!parent && f.type === 'sourate' && !a.fait ? `<button class="mini" data-go="fiche" data-n="${f.n}" style="margin-top:8px">Ouvrir la sourate</button>` : ''}
+    ${parent ? `<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">${a.fait && !f.donne ? `<button class="mini" data-defi-donne="${f.id}" style="background:#1F5A4A;color:#fff">Récompense donnée</button>` : ''}<button class="mini" data-defi-suppr="${f.id}">Supprimer</button></div>` : ''}
+  </div>`;
+}
+const optionsSourates = (choix) => SOURATES.map((s) => `<option value="${s.n}" ${s.n === choix ? 'selected' : ''}>${s.badge ? '' : s.n + '. '}${esc(s.fr)}${data.notes[s.n] ? ' ' + '★'.repeat(data.notes[s.n]) : data.partiel[s.n] ? ' (jusqu\'au v. ' + data.partiel[s.n] + ')' : ''}</option>`).join('');
+
+function vParentsVerrou() {
+  return haut('Espace parents', 'Réservé aux parents') + `<div class="pile"><div class="card" style="text-align:center">
+    ${svg('parents', 40, '#1F5A4A')}
+    <p style="margin:8px 0 12px;font-weight:700">Entrez le code parent pour ouvrir cet espace.</p>
+    <input id="pinparent" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="text-align:center;font-size:24px;letter-spacing:8px;max-width:180px;margin:0 auto">
+    <div id="pinparentmsg" class="sub" style="color:#A2441A;min-height:22px;margin-top:6px"></div>
+    <button class="big" data-parent-ok style="width:100%">Ouvrir</button></div>
+    <p class="sub" style="font-weight:500;text-align:center">Code oublié ? Il faut remettre l'appli à zéro dans les réglages du navigateur (effacer les données du site).</p></div>`;
+}
+
 function vParents() {
+  if (profils.code && !etat.parentOk) return vParentsVerrou();
+  return vParentsContenu();
+}
+function vParentsContenu() {
   const valides = Object.keys(data.notes).length;
   const sem = (data.journal || []).filter((e) => e.t >= DEBUT_SEMAINE());
   const obj = data.objectif || 5, pctSem = Math.min(100, Math.round(sem.length / obj * 100));
   const gagnes = BADGES.filter(([, f]) => f(data));
   const stat = (v, t) => `<div class="card" style="text-align:center"><div style="font-size:26px;font-weight:800;color:var(--vert)">${v}</div><div class="sub">${t}</div></div>`;
+  const vs = etat.vs ?? data.derniere ?? 112, so = sour(vs) || SOURATES[0];
+  const dt = etat.dt || 'sourate';
+  const defis = data.defis || [];
   return haut('Espace parents', 'Suivi et réglages') + `
+  ${profils.code ? '<button class="mini" data-parent-lock style="margin:-4px 0 10px">Verrouiller l\'espace parents</button>' : '<div class="card" style="background:#FFE9D6;margin-bottom:12px"><b>Créez un code parent</b> (en bas de la page) pour que les enfants ne puissent pas entrer ici ni se donner des étoiles.</div>'}
   <div class="pile">
-    <div class="card"><div style="font-weight:800;margin-bottom:6px">Les enfants</div>
+    <div class="card"><div style="font-weight:800;margin-bottom:6px">Mes enfants</div>
+      ${profils.liste.map((p, i) => `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #EEF3EF"><span class="num" style="background:${i === profils.actif ? '#CDEBDD' : '#EEF3EF'}">${i + 1}</span><span style="flex:1;font-weight:700">${esc(p.prenom || 'Enfant ' + (i + 1))}<br><span class="sub" style="font-weight:500">${totalDe(p)} étoiles · ${(p.defis || []).filter((f) => !avancementDefi(f, p).fait).length} défi(s) en cours</span></span>${i === profils.actif ? '<b class="sub" style="color:#1E7A55">Sélectionné</b>' : `<button class="mini" data-profil="${i}">Choisir</button>`}</div>`).join('')}
+      <label for="nouveau" style="font-weight:700;display:block;margin-top:10px">Ajouter un enfant</label>
+      <div style="display:flex;gap:8px;margin-top:4px"><input id="nouveau" maxlength="24" placeholder="Prénom" style="flex:1"><button class="mini" data-profil-ajout style="background:#1F5A4A;color:#fff">Ajouter</button></div>
+      <div id="ajoutmsg" class="sub" style="color:#A2441A;min-height:18px"></div></div>
+    <h2 style="margin:6px 0 0">Pour ${esc(data.prenom || 'cet enfant')}</h2>
+    <div class="card"><div style="font-weight:800">Valider une récitation</div>
+      <p class="sub" style="margin:2px 0 8px;font-weight:500">Écoutez votre enfant réciter, puis notez ce qu'il a récité.</p>
+      <label for="vsour" style="font-weight:700">Sourate</label>
+      <select id="vsour" style="width:100%;margin:4px 0 8px;min-height:46px;border-radius:14px;border:2px solid #DCE7DF;font-size:16px;padding:0 8px;background:#fff">${optionsSourates(vs)}</select>
+      ${so.v > 1 ? `<label for="vjusqua" style="font-weight:700">Récitée jusqu'au verset (sur ${so.v})</label>
+      <input id="vjusqua" type="number" inputmode="numeric" min="1" max="${so.v}" value="${so.v}" style="margin:4px 0 8px">` : ''}
+      <div style="font-weight:700">Comment c'était ?</div>
+      <div style="display:flex;gap:8px;margin:6px 0">${[[1, 'Avec des erreurs'], [2, 'Bien'], [3, 'Parfait']].map(([k, t]) => `<button data-vnote="${k}" aria-pressed="${etat.vnote === k}" style="flex:1;min-height:64px;border-radius:14px;border:3px solid ${etat.vnote === k ? '#1E7A55' : '#DCE7DF'};background:${etat.vnote === k ? '#EEF8F2' : '#fff'};font-weight:700">${'★'.repeat(k)}<br><span style="font-size:13px">${t}</span></button>`).join('')}</div>
+      <label for="vcomm" style="font-weight:700">Remarque (facultatif)</label>
+      <input id="vcomm" maxlength="80" placeholder="Ex. : revoir le verset 4" style="margin:4px 0 8px">
+      <div id="vmsg" class="sub" style="color:#1E7A55;min-height:20px;font-weight:700"></div>
+      <button class="big" data-vvalider style="width:100%">Valider la récitation</button>
+      <div style="font-weight:700;margin-top:12px">Ses enregistrements pour cette sourate</div><div id="enreg" style="margin-top:4px"><p class="sub">Chargement…</p></div></div>
+    <div class="card"><div style="font-weight:800">Créer un défi</div>
+      <label for="dtype" style="font-weight:700;display:block;margin-top:6px">Type de défi</label>
+      <select id="dtype" style="width:100%;margin:4px 0 8px;min-height:46px;border-radius:14px;border:2px solid #DCE7DF;font-size:16px;padding:0 8px;background:#fff">${Object.entries(TYPES_DEFI).map(([k, t]) => `<option value="${k}" ${k === dt ? 'selected' : ''}>${t.nom}</option>`).join('')}</select>
+      ${dt === 'sourate' ? `<label for="dsour" style="font-weight:700">Sourate</label>
+      <select id="dsour" style="width:100%;margin:4px 0 8px;min-height:46px;border-radius:14px;border:2px solid #DCE7DF;font-size:16px;padding:0 8px;background:#fff">${optionsSourates(vs)}</select>
+      <label for="dnb" style="font-weight:700">Étoiles à obtenir (validées par vous)</label>
+      <select id="dnb" style="width:100%;margin:4px 0 8px;min-height:46px;border-radius:14px;border:2px solid #DCE7DF;font-size:16px;padding:0 8px;background:#fff"><option value="1">1 étoile</option><option value="2" selected>2 étoiles</option><option value="3">3 étoiles</option></select>`
+      : `<label for="dnb" style="font-weight:700">Combien ?</label><input id="dnb" type="number" inputmode="numeric" min="1" max="200" value="${dt === 'etoiles' ? 10 : 3}" style="margin:4px 0 8px">`}
+      <label for="dfin" style="font-weight:700">À faire avant le (facultatif)</label>
+      <input id="dfin" type="date" style="margin:4px 0 8px">
+      <label for="drec" style="font-weight:700">Récompense (facultatif)</label>
+      <input id="drec" maxlength="60" placeholder="Ex. : une sortie au parc" style="margin:4px 0 8px">
+      <div id="dmsg" class="sub" style="color:#A2441A;min-height:18px"></div>
+      <button class="big" data-defi-creer style="width:100%">Créer le défi pour ${esc(data.prenom || 'cet enfant')}</button></div>
+    ${defis.length ? `<div style="font-weight:800">Ses défis</div>${defis.map((f) => carteDefi(f, true)).join('')}` : ''}
+    <div class="card"><div style="font-weight:800;margin-bottom:6px">Prénom et profil</div>
       <div class="tabs" role="group" aria-label="Choisir l'enfant" style="flex-wrap:wrap">${profils.liste.map((p, i) => `<button data-profil="${i}" aria-pressed="${i === profils.actif}">${esc(p.prenom || 'Enfant ' + (i + 1))} · ${totalDe(p)}★</button>`).join('')}</div>
       <label for="prenom" style="font-weight:700;display:block;margin-top:8px">Prénom de cet enfant</label><input id="prenom" value="${esc(data.prenom)}" maxlength="24" placeholder="Ex. : Yasmine" style="margin-top:6px">
-      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="mini" data-profil-ajout>+ Ajouter un enfant</button>${profils.liste.length > 1 ? '<button class="mini" data-profil-suppr>Supprimer ce profil</button>' : ''}</div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${profils.liste.length > 1 ? '<button class="mini" data-profil-suppr>Supprimer ce profil</button>' : ''}</div>
       <div id="confirmprofil"></div></div>
     <div class="card"><div style="font-weight:800">Cette semaine</div>
       <div style="display:flex;align-items:center;gap:10px;margin-top:6px"><span style="flex:1">${sem.length} étoile${sem.length > 1 ? 's' : ''} gagnée${sem.length > 1 ? 's' : ''} sur un objectif de <b>${obj}</b></span>
@@ -1196,7 +1280,7 @@ async function remplirAudio() {
     if (zone) zone.innerHTML = m; if (toutes) toutes.innerHTML = m; return;
   }
   liste = liste.filter((r) => (r.p ?? 0) === profils.actif); liste.sort((a, b) => b.t - a.t);
-  if (zone) { const l = liste.filter((r) => r.n === etat.n); zone.innerHTML = l.length ? l.map((r) => lecteur(r, false)).join('') : '<p class="sub" style="margin:0">Pas encore d\'enregistrement pour cette sourate.</p>'; }
+  if (zone) { const nn = etat.vue === 'parents' ? (etat.vs ?? data.derniere ?? 112) : etat.n; const l = liste.filter((r) => r.n === nn); zone.innerHTML = l.length ? l.map((r) => lecteur(r, false)).join('') : '<p class="sub" style="margin:0">Pas encore d\'enregistrement pour cette sourate.</p>'; }
   if (toutes) toutes.innerHTML = liste.length ? liste.map((r) => lecteur(r, true)).join('') : '<p class="sub" style="margin:0">Aucun enregistrement pour l\'instant.</p>';
 }
 let rec = null, morceaux = [], debut = 0, minuteur = null;
@@ -1231,6 +1315,8 @@ async function micro() {
   } catch (err) { m.textContent = 'Le micro a été refusé. Autorise le micro dans les réglages du navigateur, ou choisis un fichier audio.'; }
 }
 document.addEventListener('change', async (e) => {
+  if (e.target.id === 'vsour') { etat.vs = cle(e.target.value); etat.vnote = 0; const y = window.scrollY; rendre(); window.scrollTo(0, y); return; }
+  if (e.target.id === 'dtype') { etat.dt = e.target.value; const y = window.scrollY; rendre(); window.scrollTo(0, y); return; }
   if (e.target.id !== 'audio' || !e.target.files[0]) return;
   garder(e.target.files[0]);
 });
@@ -1314,7 +1400,39 @@ document.addEventListener('click', (e) => {
   }
   else if (b.hasAttribute('data-reset-ok')) { data = { ...data, notes: {}, lues: [], histo: [], sira: {}, hadiths: [], quizH: {}, quizT: {}, journal: [] }; sauver(); rendre(); }
   else if (b.dataset.profil) { changerProfil(+b.dataset.profil); rendre(); }
-  else if (b.hasAttribute('data-profil-ajout')) { sauver(); profils.liste.push(VIDE()); profils.actif = profils.liste.length - 1; data = profils.liste[profils.actif]; sauver(); rendre(); const p = document.getElementById('prenom'); if (p) p.focus(); }
+  else if (b.hasAttribute('data-parent-ok')) { const v = document.getElementById('pinparent').value; if (v === profils.code) { etat.parentOk = true; rendre(); } else document.getElementById('pinparentmsg').textContent = 'Code incorrect.'; }
+  else if (b.hasAttribute('data-parent-lock')) { etat.parentOk = false; rendre(); window.scrollTo(0, 0); }
+  else if (b.dataset.vnote) { etat.vnote = +b.dataset.vnote; const y = window.scrollY; rendre(); window.scrollTo(0, y); }
+  else if (b.hasAttribute('data-vvalider')) {
+    const m = document.getElementById('vmsg'), n = etat.vs ?? data.derniere ?? 112, s = sour(n);
+    const j = document.getElementById('vjusqua'), jusqua = j ? Math.max(1, Math.min(s.v, +j.value || s.v)) : s.v;
+    const comm = (document.getElementById('vcomm').value || '').trim();
+    if (!etat.vnote) { m.style.color = '#A2441A'; m.textContent = 'Choisissez d\'abord les étoiles.'; return; }
+    if (jusqua < s.v) {
+      data.partiel[n] = Math.max(data.partiel[n] || 0, jusqua);
+      noter('s', s.fr + ' : versets ' + s.v0 + ' à ' + (s.v0 + jusqua - 1) + ' récités (' + '★'.repeat(etat.vnote) + ')' + (comm ? ' · ' + comm : ''));
+      sauver(); etat.vnote = 0; rendre(); const mm = document.getElementById('vmsg'); mm.textContent = 'Enregistré : ' + s.fr + ' jusqu\'au verset ' + jusqua + '. Les étoiles seront données quand toute la sourate sera récitée.'; return;
+    }
+    data.notes[n] = Math.max(data.notes[n] || 0, etat.vnote); delete data.partiel[n];
+    data.histo = [n, ...(data.histo || []).filter((x) => x !== n)].slice(0, 10);
+    noter('s', s.fr + ' validée par un parent (' + etat.vnote + ' étoile' + (etat.vnote > 1 ? 's' : '') + ')' + (comm ? ' · ' + comm : ''));
+    sauver(); const k = etat.vnote; etat.vnote = 0; rendre(); document.getElementById('vmsg').textContent = 'Bravo ! ' + s.fr + ' validée avec ' + k + ' étoile' + (k > 1 ? 's' : '') + '.';
+  }
+  else if (b.hasAttribute('data-defi-creer')) {
+    const type = etat.dt || 'sourate', m = document.getElementById('dmsg');
+    const nb = Math.max(1, Math.min(200, Math.round(+document.getElementById('dnb').value || 0)));
+    const f = { id: 'f' + Date.now(), type, nb, fin: document.getElementById('dfin').value || '', recompense: (document.getElementById('drec').value || '').trim(), t: Date.now() };
+    if (type === 'sourate') { f.n = cle(document.getElementById('dsour').value); f.nb = Math.min(3, nb); } else f.debut = TYPES_DEFI[type].compte(data);
+    if (!nb) { m.textContent = 'Indiquez un nombre.'; return; }
+    data.defis = [...(data.defis || []), f]; sauver(); etat.dt = type; rendre(); toast('Défi créé pour ' + (data.prenom || 'cet enfant') + ' !');
+  }
+  else if (b.dataset.defiDonne) { const f = data.defis.find((x) => x.id === b.dataset.defiDonne); if (f) { f.donne = true; noter('q', 'Défi réussi : ' + titreDefi(f)); sauver(); } const y = window.scrollY; rendre(); window.scrollTo(0, y); }
+  else if (b.dataset.defiSuppr) { data.defis = data.defis.filter((x) => x.id !== b.dataset.defiSuppr); sauver(); const y = window.scrollY; rendre(); window.scrollTo(0, y); }
+  else if (b.hasAttribute('data-profil-ajout')) {
+    const champ = document.getElementById('nouveau'), nom = (champ ? champ.value : '').trim();
+    if (!nom) { document.getElementById('ajoutmsg').textContent = 'Écrivez le prénom de l\'enfant.'; return; }
+    sauver(); profils.liste.push({ ...VIDE(), prenom: nom }); profils.actif = profils.liste.length - 1; data = profils.liste[profils.actif]; sauver(); rendre(); toast(nom + ' a été ajouté(e).'); }
+  else if (b.hasAttribute('data-profil-ajout-ancien')) { sauver(); profils.liste.push(VIDE()); profils.actif = profils.liste.length - 1; data = profils.liste[profils.actif]; sauver(); rendre(); const p = document.getElementById('prenom'); if (p) p.focus(); }
   else if (b.hasAttribute('data-profil-suppr')) { document.getElementById('confirmprofil').innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><span style="flex:1;font-weight:700">Supprimer le profil de ${esc(data.prenom || 'cet enfant')} et ses étoiles ?</span><button class="mini" data-profil-suppr-ok style="background:#A2441A;color:#fff">Supprimer</button><button class="mini" data-reset-non>Annuler</button></div>`; }
   else if (b.hasAttribute('data-profil-suppr-ok')) { const a = profils.actif; profils.liste.splice(a, 1); profils.actif = 0; data = profils.liste[0]; sauver(); lister().then((l) => Promise.all(l.filter((r) => (r.p ?? 0) === a).map((r) => tx('readwrite', (st) => st.delete(r.id)))).then(() => Promise.all(l.filter((r) => (r.p ?? 0) > a).map((r) => tx('readwrite', (st) => st.put({ ...r, p: r.p - 1 })))))).catch(() => {}); rendre(); }
   else if (b.dataset.obj) { data.objectif = Math.max(1, Math.min(50, (data.objectif || 5) + +b.dataset.obj)); sauver(); const y = window.scrollY; rendre(); window.scrollTo(0, y); }
