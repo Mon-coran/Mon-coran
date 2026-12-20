@@ -463,7 +463,7 @@ const etoile = (s, on = true) => `<svg width="${s}" height="${s}" viewBox="0 0 2
 const etoiles = (n, s = 16) => `<span class="etoiles" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 3">${[1,2,3].map((i) => etoile(s, i <= n)).join('')}</span>`;
 
 const CLE = 'coran-enfants-v1', CLE2 = 'coran-enfants-profils';
-const VIDE = () => ({ prenom: '', defis: [], partiel: {}, notes: {}, lues: [], histo: [], sira: {}, hadiths: [], quizH: {}, quizT: {}, quizP: {}, journal: [], objectif: 5, derniere: 105 });
+const VIDE = () => ({ prenom: '', defis: [], partiel: {}, notes: {}, lues: [], histo: [], sira: {}, hadiths: [], quizH: {}, quizT: {}, quizP: {}, salat: {}, journal: [], objectif: 5, derniere: 105 });
 let profils = { actif: 0, liste: [], code: '' };
 try {
   const p = JSON.parse(localStorage.getItem(CLE2));
@@ -478,10 +478,10 @@ const sauver = () => { profils.liste[profils.actif] = data; try { localStorage.s
 function noter(k, l) { data.journal = [{ t: Date.now(), k, l }, ...(data.journal || [])].slice(0, 300); }
 function changerProfil(i) { sauver(); profils.actif = i; data = profils.liste[i]; sauver(); }
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const totalDe = (d) => Object.values(d.notes).reduce((a, b) => a + b, 0) + d.lues.length + Object.keys(d.sira || {}).length + (d.hadiths || []).length + Object.keys(d.quizH || {}).length + Object.keys(d.quizT || {}).length + Object.keys(d.quizP || {}).length;
+const totalDe = (d) => Object.values(d.notes).reduce((a, b) => a + b, 0) + d.lues.length + Object.keys(d.sira || {}).length + (d.hadiths || []).length + Object.keys(d.quizH || {}).length + Object.keys(d.quizT || {}).length + Object.keys(d.quizP || {}).length + joursComplets(d);
 const total = () => totalDe(data);
 
-let etat = { vue: 'accueil', juz: 30, cat: 'comp', idx: 0, note: 0, fini: false, trad: true, cache: false, repete: false };
+let etat = { vue: profils.liste.length === 1 && !profils.liste[0].prenom && !profils.vu && !(profils.liste[0].histo || []).length ? 'bienvenue' : 'accueil', juz: 30, cat: 'comp', idx: 0, note: 0, fini: false, trad: true, cache: false, repete: false };
 // Vérification automatique de la récitation (reconnaissance vocale du navigateur)
 const norm = (t) => t.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ء/g, '').replace(/[^\u0621-\u064A]/g, '');
 function lev(a, b) { const m = a.length, n = b.length; let p = Array.from({ length: n + 1 }, (_, j) => j); for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; }
@@ -588,9 +588,10 @@ function vAccueil() {
   const valides = Object.keys(data.notes).length;
   const pct = Math.round(valides / SOURATES.length * 100);
   const prenom = data.prenom ? esc(data.prenom) : 'petit lecteur';
-  const autres = profils.liste.length > 1 ? `<div class="tabs" role="group" aria-label="Qui lit ?" style="margin-bottom:12px">${profils.liste.map((p, i) => `<button data-profil="${i}" aria-pressed="${i === profils.actif}">${esc(p.prenom || 'Enfant ' + (i + 1))}</button>`).join('')}</div>` : '';
+  const autres = profils.liste.length > 1 && !profils.fixe ? `<div class="tabs" role="group" aria-label="Qui lit ?" style="margin-bottom:12px">${profils.liste.map((p, i) => `<button data-profil="${i}" aria-pressed="${i === profils.actif}">${esc(p.prenom || 'Enfant ' + (i + 1))}</button>`).join('')}</div>` : '';
   return autres + `<div class="top"><div style="flex:1"><div class="sub">As-salâmu ‘alaykum</div><h1>${prenom} !</h1></div>
     <div style="display:flex;align-items:center;gap:6px;background:#FFF3D6;border-radius:999px;padding:8px 14px;font-weight:800;color:#7A4F00">${etoile(20)}<span>${total()}</span></div></div>
+  <div style="margin-bottom:12px">${carteJour(true)}</div>
   <button data-go="fiche" data-n="${d.n}" style="width:100%;text-align:left;border:0;background:var(--vert);color:#fff;border-radius:26px;padding:20px;position:relative;overflow:hidden">
     <svg width="150" height="110" viewBox="0 0 150 110" aria-hidden="true" style="position:absolute;right:-6px;bottom:-6px"><ellipse cx="80" cy="70" rx="46" ry="30" fill="#2E7562"/><circle cx="122" cy="52" r="20" fill="#2E7562"/><rect x="50" y="88" width="12" height="20" rx="4" fill="#2E7562"/><rect x="92" y="88" width="12" height="20" rx="4" fill="#2E7562"/></svg>
     <div style="font-size:13px;font-weight:800;color:#F5B83D">On continue</div>
@@ -744,7 +745,7 @@ const BADGES = [
   ['Âyat al-Kursî', (d) => !!d.notes.kursi], ['Al-Kahf', (d) => !!d.notes[18]],
   ['Lecteur', (d) => d.lues.length >= 10], ['Grand lecteur', (d) => d.lues.length >= HISTOIRES.length],
   ['Petit muhaddith', (d) => (d.hadiths || []).length >= 5], ['Tous les hadiths', (d) => (d.hadiths || []).length >= HADITHS.length],
-  ['Historien de la Sîra', (d) => Object.keys(d.sira || {}).length >= SIRA.length], ['Champion du tajwid', (d) => Object.keys(d.quizT || {}).length >= LECONS.length], ['Je sais prier', (d) => Object.keys(d.quizP || {}).length >= PRIERE.length]
+  ['Historien de la Sîra', (d) => Object.keys(d.sira || {}).length >= SIRA.length], ['Champion du tajwid', (d) => Object.keys(d.quizT || {}).length >= LECONS.length], ['Je sais prier', (d) => Object.keys(d.quizP || {}).length >= PRIERE.length], ['7 jours de prière', (d) => joursComplets(d) >= 7], ['40 jours de prière', (d) => joursComplets(d) >= 40]
 ];
 // --- Défis créés par les parents ---
 const TYPES_DEFI = {
@@ -754,6 +755,7 @@ const TYPES_DEFI = {
   hadiths: { nom: 'Apprendre des hadiths', compte: (d) => (d.hadiths || []).length, unite: 'hadith' },
   sira: { nom: 'Réussir des quiz de la Sîra', compte: (d) => Object.keys(d.sira || {}).length, unite: 'quiz' },
   quiz: { nom: 'Réussir des quiz (histoires, tajwid, prière)', compte: (d) => Object.keys(d.quizH || {}).length + Object.keys(d.quizT || {}).length + Object.keys(d.quizP || {}).length, unite: 'quiz' },
+  salat: { nom: 'Faire ses 5 prières pendant des jours', compte: (d) => joursComplets(d), unite: 'jour' },
   etoiles: { nom: 'Gagner des étoiles', compte: (d) => totalDe(d), unite: 'étoile' }
 };
 const HIZBS = { 57: [67, 71], 58: [72, 77], 59: [78, 86], 60: [87, 114] };
@@ -765,7 +767,7 @@ function avancementDefi(f, d = data) {
   const T = TYPES_DEFI[f.type], actuel = Math.max(0, Math.min(f.nb, T.compte(d) - f.debut));
   return { fait: actuel >= f.nb, actuel, total: f.nb, titre: T.nom.replace(/des /, f.nb + ' ').replace('Gagner ' + f.nb + ' étoiles', 'Gagner ' + f.nb + ' étoiles') };
 }
-const titreDefi = (f) => { if (f.type === 'sourate' || f.type === 'hizb') return avancementDefi(f).titre; const T = TYPES_DEFI[f.type]; return T.nom.split(' ')[0] + ' ' + f.nb + ' ' + T.unite + (f.nb > 1 && T.unite !== 'quiz' ? 's' : '') + (f.type === 'quiz' ? ' (histoires, tajwid ou prière)' : f.type === 'sira' ? ' de la Sîra' : ''); };
+const titreDefi = (f) => { if (f.type === 'sourate' || f.type === 'hizb') return avancementDefi(f).titre; if (f.type === 'salat') return 'Faire ses 5 prières pendant ' + f.nb + ' jour' + (f.nb > 1 ? 's' : ''); const T = TYPES_DEFI[f.type]; return T.nom.split(' ')[0] + ' ' + f.nb + ' ' + T.unite + (f.nb > 1 && T.unite !== 'quiz' ? 's' : '') + (f.type === 'quiz' ? ' (histoires, tajwid ou prière)' : f.type === 'sira' ? ' de la Sîra' : ''); };
 const dateCourte = (s) => new Date(s + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 function carteDefi(f, parent) {
   const a = avancementDefi(f), pct = Math.round(a.actuel / a.total * 100);
@@ -810,6 +812,9 @@ function vParentsContenu() {
   <div class="pile">
     <div class="card"><div style="font-weight:800;margin-bottom:6px">Mes enfants</div>
       ${profils.liste.map((p, i) => `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #EEF3EF"><span class="num" style="background:${i === profils.actif ? '#CDEBDD' : '#EEF3EF'}">${i + 1}</span><span style="flex:1;font-weight:700">${esc(p.prenom || 'Enfant ' + (i + 1))}<br><span class="sub" style="font-weight:500">${totalDe(p)} étoiles · ${(p.defis || []).filter((f) => !avancementDefi(f, p).fait).length} défi(s) en cours</span></span>${i === profils.actif ? '<b class="sub" style="color:#1E7A55">Sélectionné</b>' : `<button class="mini" data-profil="${i}">Choisir</button>`}</div>`).join('')}
+      <div style="margin-top:10px;background:#E3ECF8;border-radius:14px;padding:10px 12px">${profils.fixe
+        ? `<b>Ce téléphone est celui de ${esc(data.prenom || 'cet enfant')}.</b><br><span class="sub" style="font-weight:500">Partout dans l'appli, seul son prénom apparaît et il ne peut pas passer sur le profil d'un autre enfant.</span><br><button class="mini" data-fixe="0" style="margin-top:8px">Rendre le téléphone partagé</button>`
+        : `<b>Un téléphone ou une tablette par enfant ?</b><br><span class="sub" style="font-weight:500">Réservez cet appareil à l'enfant sélectionné : les autres prénoms disparaissent de l'appli.</span><br><button class="mini" data-fixe="1" style="margin-top:8px;background:#1F5A4A;color:#fff">Réserver à ${esc(data.prenom || 'cet enfant')}</button>`}</div>
       <label for="nouveau" style="font-weight:700;display:block;margin-top:10px">Ajouter un enfant</label>
       <div style="display:flex;gap:8px;margin-top:4px"><input id="nouveau" maxlength="24" placeholder="Prénom" style="flex:1"><button class="mini" data-profil-ajout style="background:#1F5A4A;color:#fff">Ajouter</button></div>
       <div id="ajoutmsg" class="sub" style="color:#A2441A;min-height:18px"></div></div>
@@ -858,7 +863,8 @@ function vParentsContenu() {
       ${pctSem >= 100 ? '<p style="margin:8px 0 0;font-weight:800;color:#1E7A55">Objectif atteint, machâ’Allah !</p>' : ''}</div>
     <div class="grid2">${stat(valides + '/' + SOURATES.length, 'sourates récitées')}${stat(data.lues.length + '/' + HISTOIRES.length, 'histoires lues')}
       ${stat(Object.keys(data.sira || {}).length + '/' + SIRA.length, 'quiz de la Sîra')}${stat((data.hadiths || []).length + '/' + HADITHS.length, 'hadiths appris')}
-      ${stat(Object.keys(data.quizH || {}).length + '/' + Object.keys(QUIZ_H).length, 'quiz des histoires')}${stat(Object.keys(data.quizT || {}).length + '/' + LECONS.length, 'quiz de tajwid')}${stat(Object.keys(data.quizP || {}).length + '/' + PRIERE.length, 'quiz de la prière')}</div>
+      ${stat(Object.keys(data.quizH || {}).length + '/' + Object.keys(QUIZ_H).length, 'quiz des histoires')}${stat(Object.keys(data.quizT || {}).length + '/' + LECONS.length, 'quiz de tajwid')}${stat(Object.keys(data.quizP || {}).length + '/' + PRIERE.length, 'quiz de la prière')}${stat(joursComplets(data), 'jours avec les 5 prières')}</div>
+    <div style="font-weight:800;margin-top:10px">Ses prières cette semaine</div><div style="margin-top:6px">${semaineHTML()}</div>
     <div class="card"><div style="font-weight:800">Badges · ${gagnes.length}/${BADGES.length}</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${BADGES.map(([n, f]) => { const ok = f(data); return `<span style="padding:6px 10px;border-radius:999px;font-weight:700;font-size:14px;${ok ? 'background:#FFE7B3;color:#6B4600' : 'background:#EEF3EF;color:#8A9A93'}">${ok ? '★ ' : ''}${n}</span>`; }).join('')}</div></div>
     <div class="card"><div style="font-weight:800">Journal des derniers progrès</div>
@@ -1435,8 +1441,199 @@ function vTchap() {
     </div></div>`;
 }
 
-const VUES = { tuhfa: vTuhfa, tchap: vTchap, priere: vPriere, regle: vRegle, bases: vBases, tajwid: vTajwid, lecon: vLecon, douas: vDouas, hadiths: vHadiths, sira: vSira, chap: vChap, quiz: vQuiz, accueil: vAccueil, sourates: vSourates, fiche: vFiche, recit: vRecit, histoires: vHistoires, histoire: vHistoire, parents: vParents };
-const ONGLET = { tuhfa: 'sourates', tchap: 'sourates', priere: 'accueil', regle: 'accueil', bases: 'accueil', tajwid: 'sourates', lecon: 'sourates', douas: 'douas', hadiths: 'hadiths', sira: 'sira', chap: 'sira', quiz: 'sira', accueil: 'accueil', sourates: 'sourates', fiche: 'sourates', recit: 'sourates', histoires: 'sira', histoire: 'sira', parents: 'parents' };
+// --- Mes prières : horaires (calcul local), calendrier hijri, Ramadan, cases à cocher, rappels ---
+const METHODES = { mwl: ['Ligue islamique mondiale (18° / 17°)', 18, 17], f15: ['France (15° / 15°)', 15, 15], uoif: ['UOIF (12° / 12°)', 12, 12] };
+const CLE_S = 'mon-coran-salat';
+let reglS = { lat: 44.8506, lng: 0.4823, lieu: 'Bergerac', methode: 'mwl', rappels: false };
+try { reglS = { ...reglS, ...(JSON.parse(localStorage.getItem(CLE_S)) || {}) }; } catch (e) {}
+const sauverS = () => { try { localStorage.setItem(CLE_S, JSON.stringify(reglS)); } catch (e) {} };
+const PRIERES = [['Fajr', 'الفَجْر'], ['Dhuhr', 'الظُّهْر'], ['‘Asr', 'العَصْر'], ['Maghrib', 'المَغْرِب'], ['‘Ichâ’', 'العِشَاء']];
+
+// Calcul astronomique (méthode de praytimes.org)
+const rad = (d) => d * Math.PI / 180, deg = (r) => r * 180 / Math.PI;
+const fix = (a, b) => { a = a - b * Math.floor(a / b); return a < 0 ? a + b : a; };
+function horaires(date, lat = reglS.lat, lng = reglS.lng, meth = reglS.methode) {
+  const [, fa, ia] = METHODES[meth] || METHODES.mwl;
+  const y = date.getFullYear(), m = date.getMonth() + 1, d = date.getDate();
+  const tz = -new Date(y, m - 1, d, 12).getTimezoneOffset() / 60;
+  let Y = y, M = m; if (M <= 2) { Y -= 1; M += 12; }
+  const A = Math.floor(Y / 100), B = 2 - A + Math.floor(A / 4);
+  const jd = Math.floor(365.25 * (Y + 4716)) + Math.floor(30.6001 * (M + 1)) + d + B - 1524.5 - lng / (15 * 24);
+  const soleil = (j) => {
+    const D = j - 2451545, g = fix(357.529 + 0.98560028 * D, 360), q = fix(280.459 + 0.98564736 * D, 360);
+    const L = fix(q + 1.915 * Math.sin(rad(g)) + 0.020 * Math.sin(rad(2 * g)), 360), e = 23.439 - 0.00000036 * D;
+    const RA = deg(Math.atan2(Math.cos(rad(e)) * Math.sin(rad(L)), Math.cos(rad(L)))) / 15;
+    return { decl: deg(Math.asin(Math.sin(rad(e)) * Math.sin(rad(L)))), eqt: q / 15 - fix(RA, 24) };
+  };
+  const midi = (t) => fix(12 - soleil(jd + t).eqt, 24);
+  const angleH = (angle, t, avant) => {
+    const dc = soleil(jd + t).decl;
+    const T = deg(Math.acos((-Math.sin(rad(angle)) - Math.sin(rad(dc)) * Math.sin(rad(lat))) / (Math.cos(rad(dc)) * Math.cos(rad(lat))))) / 15;
+    return midi(t) + (avant ? -T : T);
+  };
+  const asrH = (t) => { const dc = soleil(jd + t).decl; return angleH(-deg(Math.atan(1 / (1 + Math.tan(rad(Math.abs(lat - dc)))))), t); };
+  let r = { fajr: angleH(fa, 5 / 24, true), lever: angleH(0.833, 6 / 24, true), dhuhr: midi(12 / 24), asr: asrH(13 / 24), maghrib: angleH(0.833, 18 / 24), isha: angleH(ia, 18 / 24) };
+  const nuit = 24 - (r.maghrib - r.lever);
+  if (isNaN(r.fajr)) r.fajr = r.lever - nuit * fa / 60;
+  if (isNaN(r.isha)) r.isha = r.maghrib + nuit * ia / 60;
+  const out = {};
+  for (const k in r) out[k] = Math.round((r[k] + tz - lng / 15) * 60);
+  return out; // minutes depuis minuit
+}
+const hm = (min) => String(Math.floor(min / 60) % 24).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0');
+const tPrieres = (h) => [h.fajr, h.dhuhr, h.asr, h.maghrib, h.isha];
+const cleJour = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const plusJours = (d, n) => { const x = new Date(d); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() + n); return x; };
+const minNow = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
+
+// Calendrier hijri (Umm al-Qurâ, fourni par le téléphone)
+const MOIS_H = [['Muharram', 'مُحَرَّم'], ['Safar', 'صَفَر'], ['Rabî‘ al-awwal', 'رَبِيعُ الأَوَّل'], ['Rabî‘ ath-thânî', 'رَبِيعُ الآخِر'], ['Jumâdâ al-ûlâ', 'جُمَادَى الأُولَى'], ['Jumâdâ ath-thâniya', 'جُمَادَى الآخِرَة'], ['Rajab', 'رَجَب'], ['Cha‘bân', 'شَعْبَان'], ['Ramadan', 'رَمَضَان'], ['Chawwâl', 'شَوَّال'], ['Dhû l-Qa‘da', 'ذُو القَعْدَة'], ['Dhû l-Hijja', 'ذُو الحِجَّة']];
+let fmtH = null; try { fmtH = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric' }); } catch (e) {}
+function hijri(d) {
+  if (!fmtH) return null;
+  try { const p = {}; fmtH.formatToParts(d).forEach((x) => { p[x.type] = x.value; }); const r = { j: +p.day, m: +p.month, a: +String(p.year).replace(/\D/g, '') }; return r.j && r.m ? r : null; } catch (e) { return null; }
+}
+const texteHijri = (h) => h ? h.j + ' ' + MOIS_H[h.m - 1][0] + ' ' + h.a : '';
+const EVT_H = [[1, 1, 'Nouvel An de l\'Hégire'], [1, 10, '‘Âchûrâ’'], [9, 1, 'Début du Ramadan'], [10, 1, 'Aïd al-Fitr'], [12, 9, 'Jour de ‘Arafa'], [12, 10, 'Aïd al-Adhâ']];
+const evtDu = (h) => h ? EVT_H.find(([m, j]) => m === h.m && j === h.j) : null;
+const dateLongue = (d) => d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+// Cases à cocher
+const prieresDu = (k, d = data) => (d.salat || {})[k] || [0, 0, 0, 0, 0];
+const joursComplets = (d) => Object.values(d.salat || {}).filter((a) => a && a.filter(Boolean).length === 5).length;
+function semaineHTML(d = data) {
+  return `<div style="display:grid;grid-template-columns:auto repeat(7,1fr);gap:4px;align-items:center;font-size:13px">
+    <span></span>${Array.from({ length: 7 }, (_, i) => { const x = plusJours(new Date(), i - 6); return `<span style="text-align:center;font-weight:700">${x.toLocaleDateString('fr-FR', { weekday: 'short' }).slice(0, 3)}</span>`; }).join('')}
+    ${PRIERES.map(([n], p) => `<span style="font-weight:700;padding-right:4px">${n}</span>${Array.from({ length: 7 }, (_, i) => { const ok = prieresDu(cleJour(plusJours(new Date(), i - 6)), d)[p]; return `<span style="height:22px;border-radius:7px;background:${ok ? '#1E7A55' : '#E3EDE6'};color:#fff;text-align:center;font-weight:800;line-height:22px">${ok ? '✓' : ''}</span>`; }).join('')}`).join('')}</div>`;
+}
+function prochaineTxt() {
+  const now = new Date(), t = tPrieres(horaires(now)), m = minNow(), suiv = t.findIndex((x) => x > m);
+  if (suiv < 0) return `Prochaine : <b>Fajr</b> demain à ${hm(horaires(plusJours(now, 1)).fajr)}`;
+  const r = t[suiv] - m; return `Prochaine : <b>${PRIERES[suiv][0]}</b> à ${hm(t[suiv])} (dans ${r >= 60 ? Math.floor(r / 60) + ' h ' + String(r % 60).padStart(2, '0') : r + ' min'})`;
+}
+function carteJour(compact) {
+  const now = new Date(), k = cleJour(now), h = horaires(now), t = tPrieres(h), m = minNow(), faites = prieresDu(k);
+  const suiv = t.findIndex((x) => x > m);
+  const courante = suiv === -1 ? 4 : suiv - 1;
+  const prochaine = prochaineTxt();
+  const rappel = courante >= 0 && !faites[courante] ? `<div class="pop" style="margin-top:10px;background:#FFE9D6;border-radius:14px;padding:10px 12px;font-weight:800;color:#A2441A">C'est l'heure de ${PRIERES[courante][0]} ! As-tu prié ? Coche quand c'est fait.</div>` : '';
+  const hj = hijri(now);
+  return `<div class="card" style="${compact ? '' : 'margin-bottom:12px'}">
+    <div style="display:flex;align-items:center;gap:10px">${svg('soleil', 26, '#B7791F')}<span style="flex:1"><b style="font-size:18px">Mes prières aujourd'hui</b><br><span class="sub" style="font-weight:600">${hj ? texteHijri(hj) + ' · ' : ''}${esc(reglS.lieu)}</span></span>${compact ? `<button class="mini" data-go="salat">Voir tout</button>` : ''}</div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px">${PRIERES.map(([n, ar], i) => { const ok = faites[i], dispo = t[i] <= m, act = i === courante && !ok;
+      return `<button data-salat="${i}" aria-pressed="${!!ok}" aria-label="${n} à ${hm(t[i])}${ok ? ', faite' : dispo ? ', à cocher' : ', pas encore l\'heure'}" style="border-radius:16px;padding:8px 2px;min-height:86px;border:3px solid ${ok ? '#1E7A55' : act ? '#E07A3F' : '#DCE7DF'};background:${ok ? '#CDEBDD' : dispo ? '#fff' : '#F4F8F1'};color:var(--ink);opacity:${dispo || ok ? 1 : .6}">
+        <div style="font-weight:800;font-size:14px">${n}</div><div class="ar" lang="ar" style="font-size:15px;color:#1F5A4A">${ar}</div><div style="font-weight:700;font-size:13px">${hm(t[i])}</div><div style="font-size:18px;line-height:1;margin-top:2px;color:#1E7A55">${ok ? '✓' : dispo ? '○' : ''}</div></button>`; }).join('')}</div>
+    <div id="prochaine" class="sub" style="margin-top:8px;font-weight:600">${prochaine}</div>${rappel}</div>`;
+}
+
+let ongletS = 'jour';
+function vSalat() {
+  const tabs = `<div class="tabs" role="group" aria-label="Choisir"><button data-ongs="jour" aria-pressed="${ongletS === 'jour'}">Aujourd'hui</button><button data-ongs="cal" aria-pressed="${ongletS === 'cal'}">Calendrier</button><button data-ongs="ram" aria-pressed="${ongletS === 'ram'}">Ramadan</button></div>`;
+  return haut('Mes prières', 'Horaires, calendrier et suivi') + tabs + (ongletS === 'cal' ? ongletCal() : ongletS === 'ram' ? ongletRam() : ongletJour());
+}
+function ongletJour() {
+  const now = new Date(), h = horaires(now), hj = hijri(now), ev = evtDu(hj);
+  const notifOk = typeof Notification !== 'undefined';
+  return `<div class="card" style="background:var(--vert);color:#fff;margin-bottom:12px;text-align:center">
+      <div style="font-size:14px;color:#D9EDE5">${dateLongue(now)}</div>
+      ${hj ? `<div style="font-size:26px;font-weight:800;line-height:1.2">${hj.j} ${MOIS_H[hj.m - 1][0]} ${hj.a}</div><div class="ar" lang="ar" style="font-size:24px">${hj.j} ${MOIS_H[hj.m - 1][1]} ${hj.a} هـ</div>` : ''}
+      ${ev ? `<div style="margin-top:6px;font-weight:800;color:#F5B83D">${ev[2]}</div>` : ''}</div>
+    ${carteJour(false)}
+    <div class="card" style="margin-bottom:12px"><div class="lab" style="color:var(--bleu)">Tous les horaires</div>
+      ${[['Fajr', h.fajr], ['Lever du soleil', h.lever], ['Dhuhr', h.dhuhr], ['‘Asr', h.asr], ['Maghrib', h.maghrib], ['‘Ichâ’', h.isha]].map(([n, x], i) => `<div style="display:flex;padding:8px 0;${i ? 'border-top:1px solid #E3EDE6' : ''}"><span style="flex:1;font-weight:700;${i === 1 ? 'color:#6A7A73' : ''}">${n}</span><b>${hm(x)}</b></div>`).join('')}</div>
+    <div class="card" style="margin-bottom:12px"><div class="lab" style="color:var(--vert)">Ma semaine</div>${semaineHTML()}
+      <p class="sub" style="font-weight:600;margin:8px 0 0">Chaque jour où tu fais tes 5 prières te donne 1 étoile. ${joursComplets(data)} jour${joursComplets(data) > 1 ? 's' : ''} complet${joursComplets(data) > 1 ? 's' : ''} pour l'instant.</p></div>
+    <div class="card" style="margin-bottom:12px"><div class="lab" style="color:#A2441A">Rappels</div>
+      ${notifOk ? `<button class="big ${reglS.rappels ? 'alt' : ''}" data-rappels style="width:100%">${reglS.rappels ? 'Rappels activés · désactiver' : 'Activer les rappels de prière'}</button>` : '<p style="margin:0">Ce téléphone ne permet pas les notifications de l\'appli.</p>'}
+      <p class="sub" style="font-weight:500;margin:8px 0 0">À l'heure de chaque prière, une notification s'affiche si l'appli est ouverte ou vient d'être utilisée, et un rappel orange apparaît sur l'accueil tant que la prière n'est pas cochée. Sur iPhone, l'appli doit être ajoutée à l'écran d'accueil.</p></div>
+    <div class="card"><div class="lab" style="color:var(--brun)">Réglages des horaires</div>
+      <label for="smeth" style="font-weight:700;display:block;margin-top:4px">Méthode de calcul</label>
+      <select id="smeth" style="width:100%;margin:4px 0 8px;min-height:46px;border-radius:14px;border:2px solid #DCE7DF;font-size:16px;padding:0 8px;background:#fff">${Object.entries(METHODES).map(([k, [n]]) => `<option value="${k}" ${k === reglS.methode ? 'selected' : ''}>${n}</option>`).join('')}</select>
+      <div style="font-weight:700">Lieu : ${esc(reglS.lieu)}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="mini" data-geo>Utiliser ma position</button>${reglS.lieu !== 'Bergerac' ? '<button class="mini" data-bergerac>Revenir à Bergerac</button>' : ''}</div>
+      <p class="sub" style="font-weight:500;margin:8px 0 0">Les horaires sont calculés sur le téléphone, sans internet. Comparez-les avec ceux de votre mosquée et choisissez la méthode la plus proche.</p></div>`;
+}
+function ongletCal() {
+  const now = new Date(), hj = hijri(now);
+  if (!hj) return '<div class="card">Le calendrier hijri n\'est pas disponible sur ce téléphone.</div>';
+  const dec = etat.hdec || 0;
+  // Trouver le 1er jour du mois hijri voulu
+  let d = plusJours(now, -(hj.j - 1));
+  for (let k = 0; k < Math.abs(dec); k++) { d = plusJours(d, dec > 0 ? 30 : -1); d = plusJours(d, -(hijri(d).j - 1)); }
+  const h1 = hijri(d), jours = [];
+  for (let x = d; hijri(x).m === h1.m; x = plusJours(x, 1)) jours.push(x);
+  const decal = (jours[0].getDay() + 6) % 7, kAuj = cleJour(now);
+  const prochains = [];
+  for (let i = 0; i < 400 && prochains.length < EVT_H.length; i++) { const x = plusJours(now, i), e = evtDu(hijri(x)); if (e && !prochains.some((p) => p[0] === e)) prochains.push([e, x]); }
+  return `<div class="card" style="margin-bottom:12px">
+    <div style="display:flex;align-items:center;gap:8px"><button class="ico" data-hdec="-1" aria-label="Mois précédent">${svg('gauche', 22, '#1F5A4A')}</button>
+      <div style="flex:1;text-align:center"><b style="font-size:19px">${MOIS_H[h1.m - 1][0]} ${h1.a}</b><div class="ar" lang="ar" style="font-size:20px;color:#1F5A4A">${MOIS_H[h1.m - 1][1]}</div></div>
+      <button class="ico" data-hdec="1" aria-label="Mois suivant">${svg('droite', 22, '#1F5A4A')}</button></div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;text-align:center">
+      ${['Lu', 'Ma', 'Me', 'Je', 'Ve', 'Sa', 'Di'].map((j) => `<span class="sub" style="font-weight:800">${j}</span>`).join('')}
+      ${'<span></span>'.repeat(decal)}${jours.map((x) => { const h = hijri(x), e = evtDu(h), auj = cleJour(x) === kAuj, complet = prieresDu(cleJour(x)).filter(Boolean).length === 5;
+        return `<div title="${e ? e[2] : ''}" style="border-radius:12px;padding:4px 0;background:${auj ? 'var(--vert)' : e ? '#FFE7B3' : h.m === 9 ? '#E3ECF8' : '#F4F8F1'};color:${auj ? '#fff' : 'var(--ink)'}"><div style="font-weight:800;font-size:17px">${h.j}</div><div style="font-size:11px;opacity:.8">${x.getDate()}/${x.getMonth() + 1}</div>${complet ? '<div style="font-size:11px;line-height:1">⭐</div>' : ''}</div>`; }).join('')}</div>
+    <p class="sub" style="font-weight:500;margin:8px 0 0">Gros chiffre : jour hijri · petit : date habituelle · ⭐ : les 5 prières faites</p></div>
+  <div class="card"><div class="lab" style="color:var(--brun)">Les prochaines dates</div>
+    ${prochains.sort((a, b) => a[1] - b[1]).map(([e, x], i) => { const n = Math.round((x - plusJours(now, 0)) / 864e5); return `<div style="display:flex;gap:10px;align-items:center;padding:8px 0;${i ? 'border-top:1px solid #E3EDE6' : ''}"><span style="flex:1"><b>${e[2]}</b><br><span class="sub" style="font-weight:500">${x.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span></span><span style="font-weight:800;color:var(--vert);white-space:nowrap">${n === 0 ? 'Aujourd\'hui' : 'J-' + n}</span></div>`; }).join('')}
+    <p class="sub" style="font-weight:500;margin:8px 0 0">Calendrier Umm al-Qurâ. Selon l'observation de la lune, une date peut être décalée d'un jour : vérifiez auprès de votre mosquée.</p></div>`;
+}
+function ongletRam() {
+  const now = new Date(); if (!hijri(now)) return '<div class="card">Le calendrier hijri n\'est pas disponible sur ce téléphone.</div>';
+  let deb = null;
+  for (let i = -30; i < 400; i++) { const x = plusJours(now, i), h = hijri(x); if (h && h.m === 9) { deb = plusJours(x, -(h.j - 1)); break; } }
+  if (!deb) return '';
+  const jours = []; for (let x = deb; hijri(x).m === 9; x = plusJours(x, 1)) jours.push(x);
+  const kAuj = cleJour(now), enCours = jours.some((x) => cleJour(x) === kAuj), n = Math.round((deb - plusJours(now, 0)) / 864e5);
+  const hAuj = horaires(now), m = minNow();
+  return `<div class="card" style="background:var(--vert);color:#fff;margin-bottom:12px;text-align:center">
+      <div class="ar" lang="ar" style="font-size:30px">رَمَضَان ${hijri(deb).a}</div>
+      ${enCours ? `<div style="font-size:18px;font-weight:800">Jour ${hijri(now).j} du Ramadan</div><div style="margin-top:6px">Fin du suhûr (imsak) : <b>${hm(hAuj.fajr - 10)}</b> · Iftar : <b>${hm(hAuj.maghrib)}</b></div>${m < hAuj.maghrib && m > hAuj.fajr ? `<div style="margin-top:4px;color:#F5B83D;font-weight:800">Iftar dans ${Math.floor((hAuj.maghrib - m) / 60)} h ${String((hAuj.maghrib - m) % 60).padStart(2, '0')}</div>` : ''}`
+        : `<div style="font-size:18px;font-weight:800">Commence le ${deb.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div><div style="color:#F5B83D;font-weight:800;margin-top:4px">Dans ${n} jour${n > 1 ? 's' : ''} in châ' Allah</div>`}</div>
+    <div class="card"><div class="lab" style="color:var(--bleu)">Les horaires du Ramadan · ${esc(reglS.lieu)}</div>
+      <div style="display:grid;grid-template-columns:auto 1fr auto auto auto;gap:4px 10px;align-items:center;font-size:14px;margin-top:6px">
+        <span class="sub" style="font-weight:800">Jour</span><span class="sub" style="font-weight:800">Date</span><span class="sub" style="font-weight:800">Imsak</span><span class="sub" style="font-weight:800">Fajr</span><span class="sub" style="font-weight:800">Iftar</span>
+        ${jours.map((x) => { const h = horaires(x), auj = cleJour(x) === kAuj, st = auj ? 'background:#CDEBDD;border-radius:6px;' : ''; return `<b style="${st}padding:3px 4px">${hijri(x).j}</b><span style="${st}padding:3px 4px">${x.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}</span><span style="${st}padding:3px 4px">${hm(h.fajr - 10)}</span><span style="${st}padding:3px 4px">${hm(h.fajr)}</span><b style="${st}padding:3px 4px;color:#A2441A">${hm(h.maghrib)}</b>`; }).join('')}</div>
+      <p class="sub" style="font-weight:500;margin:8px 0 0">Imsak = 10 minutes avant le Fajr, pour finir le suhûr tranquillement. Iftar = heure du Maghrib. Le début du mois peut être décalé d'un jour selon l'observation de la lune.</p></div>`;
+}
+
+// Rappels : notification à l'heure de chaque prière, tant que l'appli tourne
+let minuteursS = [];
+function planifierRappels() {
+  minuteursS.forEach(clearTimeout); minuteursS = [];
+  const now = new Date(), t = tPrieres(horaires(now)), ms = now.getHours() * 3600e3 + now.getMinutes() * 60e3 + now.getSeconds() * 1e3;
+  t.forEach((x, i) => { const dt = x * 60e3 - ms; if (dt > 0) minuteursS.push(setTimeout(() => sonnerRappel(i), dt)); });
+  const minuit = 86400e3 - ms + 5e3; minuteursS.push(setTimeout(planifierRappels, minuit));
+}
+function sonnerRappel(i) {
+  const titre = 'C\'est l\'heure de ' + PRIERES[i][0] + ' !', corps = (data.prenom ? data.prenom + ', n' : 'N') + 'oublie pas ta prière, puis coche-la dans l\'appli.';
+  if (reglS.rappels && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+    const opts = { body: corps, icon: 'icone-192.png', badge: 'icone-192.png', tag: 'salat-' + i };
+    if (navigator.serviceWorker) navigator.serviceWorker.ready.then((r) => r.showNotification(titre, opts)).catch(() => { try { new Notification(titre, opts); } catch (e) {} });
+    else { try { new Notification(titre, opts); } catch (e) {} }
+  }
+  toast(titre);
+  if (['accueil', 'salat'].includes(etat.vue)) rendre();
+}
+setInterval(() => { const el = document.getElementById('prochaine'); if (el) el.innerHTML = prochaineTxt(); }, 30e3);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { planifierRappels(); if (['accueil', 'salat'].includes(etat.vue)) rendre(); } });
+planifierRappels();
+
+
+function vBienvenue() {
+  return `<div style="text-align:center;padding-top:28px">
+    <div class="pop" style="display:inline-flex">${etoile(84)}</div>
+    <div class="ar" lang="ar" style="font-size:30px;color:#1F5A4A;margin-top:10px">السَّلَامُ عَلَيْكُمْ</div>
+    <h1 style="margin:6px 0 0">Bienvenue dans<br>Mon Coran en histoires&nbsp;!</h1>
+    <p style="font-size:18px;margin:14px 0 8px">Comment tu t'appelles ?</p>
+    <input id="bprenom" maxlength="24" placeholder="Ton prénom" autocomplete="given-name" style="width:100%;font-size:22px;text-align:center;min-height:58px">
+    <div id="bmsg" class="sub" style="color:#A2441A;min-height:20px;margin-top:4px"></div>
+    <button class="big" data-bienvenue style="width:100%;margin-top:6px">C'est parti !</button>
+    <p class="sub" style="font-weight:500;margin-top:14px">Cette appli sera ton espace à toi : ton prénom, tes sourates, tes étoiles.</p>
+    <button class="mini" data-bienvenue-parent style="margin-top:6px">Je suis un parent (plusieurs enfants sur cet appareil)</button></div>`;
+}
+const VUES = { bienvenue: vBienvenue, salat: vSalat, tuhfa: vTuhfa, tchap: vTchap, priere: vPriere, regle: vRegle, bases: vBases, tajwid: vTajwid, lecon: vLecon, douas: vDouas, hadiths: vHadiths, sira: vSira, chap: vChap, quiz: vQuiz, accueil: vAccueil, sourates: vSourates, fiche: vFiche, recit: vRecit, histoires: vHistoires, histoire: vHistoire, parents: vParents };
+const ONGLET = { bienvenue: 'accueil', salat: 'accueil', tuhfa: 'sourates', tchap: 'sourates', priere: 'accueil', regle: 'accueil', bases: 'accueil', tajwid: 'sourates', lecon: 'sourates', douas: 'douas', hadiths: 'hadiths', sira: 'sira', chap: 'sira', quiz: 'sira', accueil: 'accueil', sourates: 'sourates', fiche: 'sourates', recit: 'sourates', histoires: 'sira', histoire: 'sira', parents: 'parents' };
 
 // Enregistrements audio, gardés dans le navigateur de l'appareil (IndexedDB)
 let dbp = null;
@@ -1508,6 +1705,7 @@ async function micro() {
 }
 document.addEventListener('change', async (e) => {
   if (e.target.id === 'vsour') { etat.vs = cle(e.target.value); etat.vnote = 0; const y = window.scrollY; rendre(); window.scrollTo(0, y); return; }
+  if (e.target.id === 'smeth') { reglS.methode = e.target.value; sauverS(); planifierRappels(); const y = window.scrollY; rendre(); window.scrollTo(0, y); return; }
   if (e.target.id === 'dtype') { etat.dt = e.target.value; const y = window.scrollY; rendre(); window.scrollTo(0, y); return; }
   if (e.target.id !== 'audio' || !e.target.files[0]) return;
   garder(e.target.files[0]);
@@ -1541,7 +1739,23 @@ document.addEventListener('click', (e) => {
     if (b.dataset.go === 'recit') { extra.note = 0; extra.fini = false; extra.cache = true; extra.vus = []; }
     if (b.dataset.go === 'sourates' && etat.n) extra.juz = sour(etat.n)?.juz || etat.juz;
     aller(b.dataset.go, extra);
-  } else if (b.hasAttribute('data-tcache')) { etat.tcache = !etat.tcache; etat.tvus = []; rendre(); }
+  } else if (b.dataset.salat) {
+    const i = +b.dataset.salat, now = new Date(), k = cleJour(now), t = tPrieres(horaires(now)), arr = [...prieresDu(k)];
+    if (!arr[i] && t[i] > minNow()) { toast('Pas encore l\'heure de ' + PRIERES[i][0] + ' (' + hm(t[i]) + ')'); return; }
+    arr[i] = arr[i] ? 0 : 1; data.salat = { ...(data.salat || {}), [k]: arr };
+    if (arr.filter(Boolean).length === 5) { noter('p', 'Les 5 prières faites (' + now.toLocaleDateString('fr-FR') + ')'); toast('Machâ’Allah ! Tes 5 prières sont faites : +1 étoile'); }
+    else if (arr[i]) toast('Machâ’Allah ! ' + PRIERES[i][0] + ' est cochée.');
+    sauver(); const y = window.scrollY; rendre(); window.scrollTo(0, y);
+  } else if (b.dataset.ongs) { ongletS = b.dataset.ongs; etat.hdec = 0; rendre(); }
+  else if (b.dataset.hdec) { etat.hdec = (etat.hdec || 0) + +b.dataset.hdec; rendre(); }
+  else if (b.hasAttribute('data-rappels')) {
+    if (reglS.rappels) { reglS.rappels = false; sauverS(); rendre(); }
+    else Notification.requestPermission().then((p) => { reglS.rappels = p === 'granted'; sauverS(); toast(reglS.rappels ? 'Rappels activés !' : 'Notifications refusées : autorisez-les dans les réglages du téléphone.'); planifierRappels(); rendre(); });
+  } else if (b.hasAttribute('data-geo')) {
+    if (!navigator.geolocation) { toast('Position non disponible sur ce téléphone.'); return; }
+    navigator.geolocation.getCurrentPosition((pos) => { reglS = { ...reglS, lat: +pos.coords.latitude.toFixed(4), lng: +pos.coords.longitude.toFixed(4), lieu: 'Ma position' }; sauverS(); planifierRappels(); rendre(); toast('Horaires calculés pour ta position.'); }, () => toast('Impossible d\'obtenir la position.'), { timeout: 15000 });
+  } else if (b.hasAttribute('data-bergerac')) { reglS = { ...reglS, lat: 44.8506, lng: 0.4823, lieu: 'Bergerac' }; sauverS(); planifierRappels(); rendre(); }
+  else if (b.hasAttribute('data-tcache')) { etat.tcache = !etat.tcache; etat.tvus = []; rendre(); }
   else if (b.hasAttribute('data-tboucle')) { etat.tboucle = !etat.tboucle; b.setAttribute('aria-pressed', etat.tboucle); document.querySelectorAll('audio.poeme').forEach((a) => { a.loop = etat.tboucle; }); }
   else if (b.dataset.juz) { etat.juz = cle(b.dataset.juz); rendre(); }
   else if (b.dataset.cat) { etat.cat = b.dataset.cat; rendre(); }
@@ -1595,8 +1809,11 @@ document.addEventListener('click', (e) => {
   else if (b.hasAttribute('data-reset')) {
     document.getElementById('confirm').innerHTML = '<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;font-weight:700">Effacer toutes les étoiles ?</span><button class="big" data-reset-ok style="height:48px">Oui, effacer</button><button class="big alt" data-reset-non style="height:48px">Annuler</button></div>';
   }
-  else if (b.hasAttribute('data-reset-ok')) { data = { ...data, notes: {}, lues: [], histo: [], sira: {}, hadiths: [], quizH: {}, quizT: {}, quizP: {}, journal: [] }; sauver(); rendre(); }
+  else if (b.hasAttribute('data-reset-ok')) { data = { ...data, notes: {}, lues: [], histo: [], sira: {}, hadiths: [], quizH: {}, quizT: {}, quizP: {}, salat: {}, journal: [] }; sauver(); rendre(); }
   else if (b.dataset.profil) { changerProfil(+b.dataset.profil); rendre(); }
+  else if (b.dataset.fixe) { profils.fixe = b.dataset.fixe === '1'; sauver(); const y = window.scrollY; rendre(); window.scrollTo(0, y); toast(profils.fixe ? 'Cet appareil est maintenant réservé à ' + (data.prenom || 'cet enfant') + '.' : 'Cet appareil est de nouveau partagé.'); }
+  else if (b.hasAttribute('data-bienvenue')) { const v = (document.getElementById('bprenom').value || '').trim(); if (!v) { document.getElementById('bmsg').textContent = 'Écris ton prénom pour commencer.'; return; } data.prenom = v; profils.fixe = true; profils.vu = true; sauver(); aller('accueil'); toast('As-salâmu ‘alaykum ' + v + ' !'); }
+  else if (b.hasAttribute('data-bienvenue-parent')) { profils.vu = true; sauver(); aller('parents'); }
   else if (b.hasAttribute('data-parent-ok')) { const v = document.getElementById('pinparent').value; if (v === profils.code) { etat.parentOk = true; rendre(); } else document.getElementById('pinparentmsg').textContent = 'Code incorrect.'; }
   else if (b.hasAttribute('data-parent-lock')) { etat.parentOk = false; rendre(); window.scrollTo(0, 0); }
   else if (b.dataset.vnote) { etat.vnote = +b.dataset.vnote; const y = window.scrollY; rendre(); window.scrollTo(0, y); }

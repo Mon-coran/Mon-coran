@@ -1,5 +1,5 @@
 // Mon Coran en histoires : fonctionne sans internet après une première visite.
-const CACHE = 'mon-coran-v6';
+const CACHE = 'mon-coran-v7';
 const FICHIERS = ['./', 'index.html', 'versets.json', 'manifest.json', 'icone-180.png', 'icone-192.png', 'icone-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -19,4 +19,10 @@ self.addEventListener('fetch', (e) => {
       .then((r) => { if (r.ok) { const copie = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copie)); } return r; })
       .catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || caches.match('index.html')))
   );
+});
+
+// Toucher un rappel de prière ouvre l'appli.
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((l) => (l.length ? l[0].focus() : self.clients.openWindow('./'))));
 });
