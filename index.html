@@ -1442,18 +1442,18 @@ function vTchap() {
 }
 
 // --- Mes prières : horaires (calcul local), calendrier hijri, Ramadan, cases à cocher, rappels ---
-const METHODES = { mwl: ['Ligue islamique mondiale (18° / 17°)', 18, 17], f15: ['France (15° / 15°)', 15, 15], uoif: ['UOIF (12° / 12°)', 12, 12] };
+const METHODES = { uoif: ['UOIF France (12°)', 12, 12, [-5, 5, 0, 5, 5]], f15: ['France (15°)', 15, 15, [0, 0, 0, 0, 0]], mwl: ['Ligue islamique mondiale (18° / 17°)', 18, 17, [0, 0, 0, 0, 0]] };
 const CLE_S = 'mon-coran-salat';
-let reglS = { lat: 44.8506, lng: 0.4823, lieu: 'Bergerac', methode: 'mwl', rappels: false };
-try { reglS = { ...reglS, ...(JSON.parse(localStorage.getItem(CLE_S)) || {}) }; } catch (e) {}
+let reglS = { lat: 44.8506, lng: 0.4823, lieu: 'Bergerac', methode: 'uoif', ajust: [-5, 5, 0, 5, 5], rappels: false };
+try { const s = JSON.parse(localStorage.getItem(CLE_S)) || {}; if (!s.ajust) { delete s.methode; } reglS = { ...reglS, ...s }; } catch (e) {}
 const sauverS = () => { try { localStorage.setItem(CLE_S, JSON.stringify(reglS)); } catch (e) {} };
 const PRIERES = [['Fajr', 'الفَجْر'], ['Dhuhr', 'الظُّهْر'], ['‘Asr', 'العَصْر'], ['Maghrib', 'المَغْرِب'], ['‘Ichâ’', 'العِشَاء']];
 
 // Calcul astronomique (méthode de praytimes.org)
 const rad = (d) => d * Math.PI / 180, deg = (r) => r * 180 / Math.PI;
 const fix = (a, b) => { a = a - b * Math.floor(a / b); return a < 0 ? a + b : a; };
-function horaires(date, lat = reglS.lat, lng = reglS.lng, meth = reglS.methode) {
-  const [, fa, ia] = METHODES[meth] || METHODES.mwl;
+function horaires(date, lat = reglS.lat, lng = reglS.lng, meth = reglS.methode, aj = reglS.ajust || [0, 0, 0, 0, 0]) {
+  const [, fa, ia] = METHODES[meth] || METHODES.uoif;
   const y = date.getFullYear(), m = date.getMonth() + 1, d = date.getDate();
   const tz = -new Date(y, m - 1, d, 12).getTimezoneOffset() / 60;
   let Y = y, M = m; if (M <= 2) { Y -= 1; M += 12; }
@@ -1478,6 +1478,7 @@ function horaires(date, lat = reglS.lat, lng = reglS.lng, meth = reglS.methode) 
   if (isNaN(r.isha)) r.isha = r.maghrib + nuit * ia / 60;
   const out = {};
   for (const k in r) out[k] = Math.round((r[k] + tz - lng / 15) * 60);
+  ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach((k, i) => { out[k] += aj[i] || 0; });
   return out; // minutes depuis minuit
 }
 const hm = (min) => String(Math.floor(min / 60) % 24).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0');
@@ -1549,9 +1550,11 @@ function ongletJour() {
     <div class="card"><div class="lab" style="color:var(--brun)">Réglages des horaires</div>
       <label for="smeth" style="font-weight:700;display:block;margin-top:4px">Méthode de calcul</label>
       <select id="smeth" style="width:100%;margin:4px 0 8px;min-height:46px;border-radius:14px;border:2px solid #DCE7DF;font-size:16px;padding:0 8px;background:#fff">${Object.entries(METHODES).map(([k, [n]]) => `<option value="${k}" ${k === reglS.methode ? 'selected' : ''}>${n}</option>`).join('')}</select>
-      <div style="font-weight:700">Lieu : ${esc(reglS.lieu)}</div>
+      <div style="font-weight:700">Ajuster de quelques minutes</div>
+      ${PRIERES.map(([n], i) => `<div style="display:flex;align-items:center;gap:8px;padding:4px 0"><span style="flex:1;font-weight:600">${n}</span><button class="mini" data-aj="${i}" data-d="-1" aria-label="${n} une minute plus tôt" style="width:44px">−</button><b style="width:58px;text-align:center">${(reglS.ajust[i] > 0 ? '+' : '') + reglS.ajust[i]} min</b><button class="mini" data-aj="${i}" data-d="1" aria-label="${n} une minute plus tard" style="width:44px">+</button></div>`).join('')}
+      <div style="font-weight:700;margin-top:8px">Lieu : ${esc(reglS.lieu)}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="mini" data-geo>Utiliser ma position</button>${reglS.lieu !== 'Bergerac' ? '<button class="mini" data-bergerac>Revenir à Bergerac</button>' : ''}</div>
-      <p class="sub" style="font-weight:500;margin:8px 0 0">Les horaires sont calculés sur le téléphone, sans internet. Comparez-les avec ceux de votre mosquée et choisissez la méthode la plus proche.</p></div>`;
+      <p class="sub" style="font-weight:500;margin:8px 0 0">Les horaires sont calculés sur le téléphone, sans internet. Par défaut : UOIF 12° avec 5 minutes de précaution, comme la plupart des applis de prière en France. Ajustez si votre mosquée donne d'autres horaires.</p></div>`;
 }
 function ongletCal() {
   const now = new Date(), hj = hijri(now);
@@ -1705,7 +1708,7 @@ async function micro() {
 }
 document.addEventListener('change', async (e) => {
   if (e.target.id === 'vsour') { etat.vs = cle(e.target.value); etat.vnote = 0; const y = window.scrollY; rendre(); window.scrollTo(0, y); return; }
-  if (e.target.id === 'smeth') { reglS.methode = e.target.value; sauverS(); planifierRappels(); const y = window.scrollY; rendre(); window.scrollTo(0, y); return; }
+  if (e.target.id === 'smeth') { reglS.methode = e.target.value; reglS.ajust = [...METHODES[e.target.value][3]]; sauverS(); planifierRappels(); const y = window.scrollY; rendre(); window.scrollTo(0, y); return; }
   if (e.target.id === 'dtype') { etat.dt = e.target.value; const y = window.scrollY; rendre(); window.scrollTo(0, y); return; }
   if (e.target.id !== 'audio' || !e.target.files[0]) return;
   garder(e.target.files[0]);
@@ -1747,6 +1750,7 @@ document.addEventListener('click', (e) => {
     else if (arr[i]) toast('Machâ’Allah ! ' + PRIERES[i][0] + ' est cochée.');
     sauver(); const y = window.scrollY; rendre(); window.scrollTo(0, y);
   } else if (b.dataset.ongs) { ongletS = b.dataset.ongs; etat.hdec = 0; rendre(); }
+  else if (b.dataset.aj) { const i = +b.dataset.aj; reglS.ajust = [...reglS.ajust]; reglS.ajust[i] = Math.max(-30, Math.min(30, reglS.ajust[i] + +b.dataset.d)); sauverS(); planifierRappels(); const y = window.scrollY; rendre(); window.scrollTo(0, y); }
   else if (b.dataset.hdec) { etat.hdec = (etat.hdec || 0) + +b.dataset.hdec; rendre(); }
   else if (b.hasAttribute('data-rappels')) {
     if (reglS.rappels) { reglS.rappels = false; sauverS(); rendre(); }
