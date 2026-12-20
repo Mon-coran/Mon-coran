@@ -451,6 +451,7 @@ const ICO = {
   soleil: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   bulle: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
   lune: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  goutte: '<path d="M12 3c3.5 4.6 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.4 6-11z"/>',
   quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>',
   livre: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/>',
   parents: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1.5 6 4.5"/>',
@@ -462,7 +463,7 @@ const etoile = (s, on = true) => `<svg width="${s}" height="${s}" viewBox="0 0 2
 const etoiles = (n, s = 16) => `<span class="etoiles" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 3">${[1,2,3].map((i) => etoile(s, i <= n)).join('')}</span>`;
 
 const CLE = 'coran-enfants-v1', CLE2 = 'coran-enfants-profils';
-const VIDE = () => ({ prenom: '', defis: [], partiel: {}, notes: {}, lues: [], histo: [], sira: {}, hadiths: [], quizH: {}, quizT: {}, journal: [], objectif: 5, derniere: 105 });
+const VIDE = () => ({ prenom: '', defis: [], partiel: {}, notes: {}, lues: [], histo: [], sira: {}, hadiths: [], quizH: {}, quizT: {}, quizP: {}, journal: [], objectif: 5, derniere: 105 });
 let profils = { actif: 0, liste: [], code: '' };
 try {
   const p = JSON.parse(localStorage.getItem(CLE2));
@@ -477,7 +478,7 @@ const sauver = () => { profils.liste[profils.actif] = data; try { localStorage.s
 function noter(k, l) { data.journal = [{ t: Date.now(), k, l }, ...(data.journal || [])].slice(0, 300); }
 function changerProfil(i) { sauver(); profils.actif = i; data = profils.liste[i]; sauver(); }
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const totalDe = (d) => Object.values(d.notes).reduce((a, b) => a + b, 0) + d.lues.length + Object.keys(d.sira || {}).length + (d.hadiths || []).length + Object.keys(d.quizH || {}).length + Object.keys(d.quizT || {}).length;
+const totalDe = (d) => Object.values(d.notes).reduce((a, b) => a + b, 0) + d.lues.length + Object.keys(d.sira || {}).length + (d.hadiths || []).length + Object.keys(d.quizH || {}).length + Object.keys(d.quizT || {}).length + Object.keys(d.quizP || {}).length;
 const total = () => totalDe(data);
 
 let etat = { vue: 'accueil', juz: 30, cat: 'comp', idx: 0, note: 0, fini: false, trad: true, cache: false, repete: false };
@@ -605,6 +606,7 @@ function vAccueil() {
     <button data-go="histoires" class="card" style="border:0;text-align:left;min-height:120px">${svg('livre', 30, '#1F5A4A')}<div style="font-weight:800;font-size:18px;margin-top:6px">Belles histoires</div><div class="sub">${HISTOIRES.length} histoires</div></button>
     <button data-go="douas" class="card" style="border:0;text-align:left;min-height:120px">${svg('soleil', 30, '#1F5A4A')}<div style="font-weight:800;font-size:18px;margin-top:6px">Douas</div><div class="sub">Matin, soir et quotidien</div></button>
     <button data-go="bases" class="card" style="border:0;text-align:left;min-height:120px">${svg('maison', 30, '#B7791F')}<div style="font-weight:800;font-size:18px;margin-top:6px">Les bases</div><div class="sub">5 piliers et les fêtes</div></button>
+    <button data-go="priere" class="card" style="border:0;text-align:left;min-height:120px;background:#E3ECF8">${svg('goutte', 30, '#2F5D9E')}<div style="font-weight:800;font-size:18px;margin-top:6px">Ma prière</div><div class="sub">Ablutions et règles</div></button>
     <button data-go="tajwid" class="card" style="border:0;text-align:left;min-height:120px">${svg('sourates', 30, '#7B4FB5')}<div style="font-weight:800;font-size:18px;margin-top:6px">Tajwid</div><div class="sub">${LECONS.length} leçons</div></button>
     <button data-go="sira" class="card" style="border:0;text-align:left;min-height:120px">${svg('lune', 30, '#1F5A4A')}<div style="font-weight:800;font-size:18px;margin-top:6px">La Sîra</div><div class="sub">${SIRA.length} chapitres et quiz</div></button>
     <button data-go="hadiths" class="card" style="border:0;text-align:left;min-height:120px">${svg('bulle', 30, '#1F5A4A')}<div style="font-weight:800;font-size:18px;margin-top:6px">Hadiths</div><div class="sub">${HADITHS.length} paroles du Prophète ﷺ</div></button>
@@ -741,7 +743,7 @@ const BADGES = [
   ['Âyat al-Kursî', (d) => !!d.notes.kursi], ['Al-Kahf', (d) => !!d.notes[18]],
   ['Lecteur', (d) => d.lues.length >= 10], ['Grand lecteur', (d) => d.lues.length >= HISTOIRES.length],
   ['Petit muhaddith', (d) => (d.hadiths || []).length >= 5], ['Tous les hadiths', (d) => (d.hadiths || []).length >= HADITHS.length],
-  ['Historien de la Sîra', (d) => Object.keys(d.sira || {}).length >= SIRA.length], ['Champion du tajwid', (d) => Object.keys(d.quizT || {}).length >= LECONS.length]
+  ['Historien de la Sîra', (d) => Object.keys(d.sira || {}).length >= SIRA.length], ['Champion du tajwid', (d) => Object.keys(d.quizT || {}).length >= LECONS.length], ['Je sais prier', (d) => Object.keys(d.quizP || {}).length >= PRIERE.length]
 ];
 // --- Défis créés par les parents ---
 const TYPES_DEFI = {
@@ -749,7 +751,7 @@ const TYPES_DEFI = {
   histoires: { nom: 'Lire des histoires', compte: (d) => d.lues.length, unite: 'histoire' },
   hadiths: { nom: 'Apprendre des hadiths', compte: (d) => (d.hadiths || []).length, unite: 'hadith' },
   sira: { nom: 'Réussir des quiz de la Sîra', compte: (d) => Object.keys(d.sira || {}).length, unite: 'quiz' },
-  quiz: { nom: 'Réussir des quiz (histoires, tajwid)', compte: (d) => Object.keys(d.quizH || {}).length + Object.keys(d.quizT || {}).length, unite: 'quiz' },
+  quiz: { nom: 'Réussir des quiz (histoires, tajwid, prière)', compte: (d) => Object.keys(d.quizH || {}).length + Object.keys(d.quizT || {}).length + Object.keys(d.quizP || {}).length, unite: 'quiz' },
   etoiles: { nom: 'Gagner des étoiles', compte: (d) => totalDe(d), unite: 'étoile' }
 };
 function avancementDefi(f, d = data) {
@@ -757,7 +759,7 @@ function avancementDefi(f, d = data) {
   const T = TYPES_DEFI[f.type], actuel = Math.max(0, Math.min(f.nb, T.compte(d) - f.debut));
   return { fait: actuel >= f.nb, actuel, total: f.nb, titre: T.nom.replace(/des /, f.nb + ' ').replace('Gagner ' + f.nb + ' étoiles', 'Gagner ' + f.nb + ' étoiles') };
 }
-const titreDefi = (f) => { if (f.type === 'sourate') return avancementDefi(f).titre; const T = TYPES_DEFI[f.type]; return T.nom.split(' ')[0] + ' ' + f.nb + ' ' + T.unite + (f.nb > 1 && T.unite !== 'quiz' ? 's' : '') + (f.type === 'quiz' ? ' (histoires ou tajwid)' : f.type === 'sira' ? ' de la Sîra' : ''); };
+const titreDefi = (f) => { if (f.type === 'sourate') return avancementDefi(f).titre; const T = TYPES_DEFI[f.type]; return T.nom.split(' ')[0] + ' ' + f.nb + ' ' + T.unite + (f.nb > 1 && T.unite !== 'quiz' ? 's' : '') + (f.type === 'quiz' ? ' (histoires, tajwid ou prière)' : f.type === 'sira' ? ' de la Sîra' : ''); };
 const dateCourte = (s) => new Date(s + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 function carteDefi(f, parent) {
   const a = avancementDefi(f), pct = Math.round(a.actuel / a.total * 100);
@@ -845,7 +847,7 @@ function vParentsContenu() {
       ${pctSem >= 100 ? '<p style="margin:8px 0 0;font-weight:800;color:#1E7A55">Objectif atteint, machâ’Allah !</p>' : ''}</div>
     <div class="grid2">${stat(valides + '/' + SOURATES.length, 'sourates récitées')}${stat(data.lues.length + '/' + HISTOIRES.length, 'histoires lues')}
       ${stat(Object.keys(data.sira || {}).length + '/' + SIRA.length, 'quiz de la Sîra')}${stat((data.hadiths || []).length + '/' + HADITHS.length, 'hadiths appris')}
-      ${stat(Object.keys(data.quizH || {}).length + '/' + Object.keys(QUIZ_H).length, 'quiz des histoires')}${stat(Object.keys(data.quizT || {}).length + '/' + LECONS.length, 'quiz de tajwid')}</div>
+      ${stat(Object.keys(data.quizH || {}).length + '/' + Object.keys(QUIZ_H).length, 'quiz des histoires')}${stat(Object.keys(data.quizT || {}).length + '/' + LECONS.length, 'quiz de tajwid')}${stat(Object.keys(data.quizP || {}).length + '/' + PRIERE.length, 'quiz de la prière')}</div>
     <div class="card"><div style="font-weight:800">Badges · ${gagnes.length}/${BADGES.length}</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${BADGES.map(([n, f]) => { const ok = f(data); return `<span style="padding:6px 10px;border-radius:999px;font-weight:700;font-size:14px;${ok ? 'background:#FFE7B3;color:#6B4600' : 'background:#EEF3EF;color:#8A9A93'}">${ok ? '★ ' : ''}${n}</span>`; }).join('')}</div></div>
     <div class="card"><div style="font-weight:800">Journal des derniers progrès</div>
@@ -898,6 +900,7 @@ function vChap() {
 
 function quizInfo() {
   if (etat.qt === 'h') { const x = HISTOIRES.find((y) => y.id === etat.h); return { titre: x.titre, q: QUIZ_H[x.id] || [], retour: 'histoire', nom: 'l\'histoire' }; }
+  if (etat.qt === 'p') { const x = PRIERE[etat.l]; return { titre: x.titre, q: x.q, retour: 'regle', nom: 'la leçon' }; }
   if (etat.qt === 't') { const x = LECONS[etat.l]; return { titre: x.titre, q: QUIZ_T[etat.l] || [], retour: 'lecon', nom: 'la leçon' }; }
   const x = SIRA[etat.c]; return { titre: x.titre, q: x.q, retour: 'chap', nom: 'le chapitre' };
 }
@@ -907,7 +910,7 @@ function vQuiz() {
   if (etat.qi >= Q) {
     const s = etat.score, ok = s >= besoin;
     const N = SIRA.length;
-    const suite = etat.qt === 'h' || etat.qt === 't' ? `<button class="big" data-go="${c.retour}" ${attrs}>Retour à ${c.nom}</button>`
+    const suite = etat.qt === 'h' || etat.qt === 't' || etat.qt === 'p' ? `<button class="big" data-go="${c.retour}" ${attrs}>Retour à ${c.nom}</button>`
       : (etat.c + 1 < N ? `<button class="big" data-go="chap" data-c="${etat.c + 1}">Chapitre suivant</button>` : '<button class="big" data-go="sira">Tous les chapitres</button>');
     return `<div style="text-align:center;padding-top:24px">
       <div class="pop" style="display:inline-flex;gap:8px">${Array.from({ length: Q }, (_, i) => etoile(i === 1 ? 76 : 60, i < s)).join('')}</div>
@@ -1243,8 +1246,124 @@ function vBases() {
         <p style="margin:8px 0 0;font-size:17px;line-height:1.55">${p.texte}</p></div>`).join('')}`;
 }
 
-const VUES = { bases: vBases, tajwid: vTajwid, lecon: vLecon, douas: vDouas, hadiths: vHadiths, sira: vSira, chap: vChap, quiz: vQuiz, accueil: vAccueil, sourates: vSourates, fiche: vFiche, recit: vRecit, histoires: vHistoires, histoire: vHistoire, parents: vParents };
-const ONGLET = { bases: 'accueil', tajwid: 'sourates', lecon: 'sourates', douas: 'douas', hadiths: 'hadiths', sira: 'sira', chap: 'sira', quiz: 'sira', accueil: 'accueil', sourates: 'sourates', fiche: 'sourates', recit: 'sourates', histoires: 'sira', histoire: 'sira', parents: 'parents' };
+// --- Ma prière : purification et prière (école malikite, d'après les fiches de la famille) ---
+// Chaque bloc : t (titre), ar (titre arabe), k (couleur : o obligatoire, r recommandé, m méritoire, d détestable/annulatif, i interdit, s à savoir), items [français, arabe facultatif]
+const COUL_P = { o: ['#A2441A', '#FFE9D6'], r: ['#1E7A55', '#E3F1EA'], m: ['#2F5D9E', '#E3ECF8'], d: ['#6B4600', '#FFF3D6'], i: ['#7B4FB5', '#ECE3F7'], s: ['#1F5A4A', '#F4F8F1'] };
+const PRIERE = [
+  { titre: 'Les petites ablutions', ar: 'الوُضُوء', sous: 'Al-wudû’ avant de prier',
+    intro: "Avant de prier, on se purifie avec de l'eau : ce sont les petites ablutions, le wudû’. Sans elles, la prière n'est pas valable. Le Prophète ﷺ a dit que les péchés s'en vont avec les gouttes d'eau des ablutions !",
+    blocs: [
+      { t: 'Actes obligatoires', ar: 'الفَرَائِض', k: 'o', items: [['L\'intention dans le cœur', 'النِّيَّة'], ['Laver le visage', 'غَسْلُ الوَجْه'], ['Laver les mains et les bras jusqu\'aux coudes', 'غَسْلُ اليَدَيْنِ إِلَى المِرْفَقَيْن'], ['Essuyer la tête (les cheveux) avec les mains mouillées', 'مَسْحُ الرَّأْس'], ['Laver les pieds jusqu\'aux chevilles', 'غَسْلُ الرِّجْلَيْنِ إِلَى الكَعْبَيْن'], ['Frotter les membres avec la main', 'الدَّلْك'], ['Tout faire sans interruption', 'الفَوْر']] },
+      { t: 'Actes recommandés', ar: 'السُّنَن', k: 'r', items: [['Laver les mains jusqu\'aux poignets au début', 'غَسْلُ اليَدَيْنِ إِلَى الكُوعَيْن'], ['Se rincer la bouche', 'المَضْمَضَة'], ['Aspirer l\'eau par le nez puis la rejeter', 'الاِسْتِنْشَاق وَالاِسْتِنْثَار'], ['Revenir en arrière en essuyant la tête (2ᵉ passage)', 'رَدُّ مَسْحِ الرَّأْس'], ['Essuyer les oreilles', 'مَسْحُ الأُذُنَيْن'], ['Reprendre de l\'eau neuve pour les oreilles', 'تَجْدِيدُ المَاءِ لَهُمَا'], ['Faire les actes obligatoires dans l\'ordre', 'التَّرْتِيب']] },
+      { t: 'Actes méritoires', ar: 'الفَضَائِل', k: 'm', items: [['Dire « Bismillâh » au début', 'التَّسْمِيَة'], ['Utiliser le siwâk', 'السِّوَاك'], ['Laver les membres plus d\'une fois (jusqu\'à 3)', ''], ['Commencer à essuyer la tête par le front', ''], ['Faire les actes recommandés dans l\'ordre', 'تَرْتِيبُ السُّنَن'], ['Ne pas gaspiller l\'eau', 'قِلَّةُ المَاء'], ['Commencer par la droite, puis la gauche', 'تَقْدِيمُ اليُمْنَى عَلَى اليُسْرَى']] },
+      { t: 'Ce qui annule les ablutions', ar: 'النَّوَاقِض', k: 'd', items: [['Ce qui sort du corps : urine, selles, gaz, et certains liquides (madhy, wady)', 'الأَحْدَاث'], ['Le sommeil profond', 'النَّوْمُ الثَّقِيل'], ['Perdre connaissance, l\'ivresse ou la folie', 'الإِغْمَاء، السُّكْر، الجُنُون'], ['Chez les adultes : toucher ou embrasser avec désir', 'اللَّمْس وَالقُبْلَة'], ['Toucher ses parties intimes avec la paume ou l\'intérieur des doigts', 'مَسُّ الذَّكَر'], ['Le doute : si on doute d\'avoir encore ses ablutions avant de prier, on les refait', 'الشَّكّ']] },
+      { t: 'Interdit sans ablutions', ar: 'لَا يَحِلُّ لِغَيْرِ المُتَوَضِّئ', k: 'i', items: [['Prier', 'الصَّلَاة'], ['Faire le tawâf autour de la Kaaba', 'الطَّوَاف'], ['Toucher le Coran (sauf l\'élève qui l\'apprend par cœur)', 'مَسُّ القُرْآن']] }
+    ],
+    q: [['Combien d\'actes obligatoires y a-t-il dans les petites ablutions ?', ['5', '7', '10'], 1, 'Il y en a 7 : intention, visage, bras jusqu\'aux coudes, tête, pieds, frotter et sans interruption.'],
+      ['Jusqu\'où lave-t-on les bras ?', ['Jusqu\'aux poignets', 'Jusqu\'aux coudes', 'Jusqu\'aux épaules'], 1, 'On lave les mains et les bras jusqu\'aux coudes, coudes compris.'],
+      ['Se rincer la bouche, c\'est…', ['Obligatoire', 'Recommandé (sunna)', 'Détestable'], 1, 'La madmada fait partie des actes recommandés.'],
+      ['Par quel côté commence-t-on ?', ['La droite', 'La gauche', 'Peu importe'], 0, 'Commencer par la droite est un acte méritoire.'],
+      ['Que fait le sommeil profond ?', ['Rien du tout', 'Il annule les ablutions', 'Il les rend meilleures'], 1, 'Le sommeil profond annule les ablutions : il faut les refaire.'],
+      ['Que fait-on si on doute d\'avoir ses ablutions avant de prier ?', ['On prie quand même', 'On refait les ablutions', 'On attend'], 1, 'Le doute annule : on refait les ablutions.']] },
+
+  { titre: 'Les grandes ablutions', ar: 'الغُسْل', sous: 'Al-ghusl : laver tout le corps',
+    intro: "Le ghusl, c'est se laver entièrement avec l'intention de se purifier. Il devient obligatoire quand on grandit, dans certaines situations. On le fait aussi, de façon recommandée, avant la prière du vendredi et des Aïds.",
+    blocs: [
+      { t: 'Quand le ghusl est obligatoire', ar: 'يَجِبُ الغُسْلُ مِنْ ثَلَاثَةِ أَشْيَاء', k: 's', items: [['La janâba : l\'état d\'impureté majeure (après les relations entre époux, ou un rêve chez l\'adolescent)', 'الجَنَابَة'], ['À la fin des règles', 'الحَيْض'], ['À la fin des saignements après un accouchement', 'النِّفَاس']] },
+      { t: 'Interdit sans ghusl', ar: 'لَا يَحِلُّ لِغَيْرِ المُتَغَسِّل', k: 'i', items: [['Prier', 'الصَّلَاة'], ['Toucher le Coran', 'مَسُّ القُرْآن'], ['Faire le tawâf', 'الطَّوَاف'], ['Entrer à la mosquée', 'دُخُولُ المَسْجِد']] },
+      { t: 'Actes obligatoires', ar: 'الفَرَائِض', k: 'o', items: [['L\'intention', 'النِّيَّة'], ['Tout faire sans interruption', 'الفَوْر'], ['Passer la main sur les membres, frotter', 'الدَّلْك'], ['Laver la totalité du corps', 'تَعْمِيمُ الجَسَد']] },
+      { t: 'Actes recommandés', ar: 'السُّنَن', k: 'r', items: [['Laver ses mains avant de les mettre dans le récipient', ''], ['Se rincer la bouche', 'المَضْمَضَة'], ['Aspirer l\'eau par le nez et la rejeter', 'الاِسْتِنْشَاق'], ['Essuyer l\'entrée du conduit de l\'oreille', 'مَسْحُ صِمَاخِ الأُذُنَيْن']] },
+      { t: 'Actes méritoires', ar: 'الفَضَائِل', k: 'm', items: [['Enlever d\'abord les impuretés', 'إِزَالَةُ النَّجَاسَة'], ['Laver les parties intimes juste après l\'intention', ''], ['Faire les petites ablutions (une fois chaque membre)', ''], ['Laver du haut du corps vers le bas', ''], ['Laver la tête 3 fois (frotter, puis verser l\'eau)', ''], ['Commencer par la droite', ''], ['Ne pas gaspiller l\'eau', '']] }
+    ],
+    q: [['Que veut dire « ghusl » ?', ['Les petites ablutions', 'Les grandes ablutions', 'La prière du soir'], 1, 'Le ghusl, ce sont les grandes ablutions : on lave tout le corps.'],
+      ['Lequel est obligatoire dans le ghusl ?', ['Laver la totalité du corps', 'Se rincer la bouche', 'Laver la tête 3 fois'], 0, 'Il faut que l\'eau atteigne tout le corps : c\'est obligatoire.'],
+      ['Sans ghusl, peut-on entrer à la mosquée ?', ['Oui', 'Non'], 1, 'Celui qui doit faire le ghusl n\'entre pas à la mosquée avant de l\'avoir fait.'],
+      ['Par où commence-t-on à laver le corps ?', ['Par les pieds', 'Par le haut du corps', 'Par le dos'], 1, 'C\'est méritoire de laver du haut vers le bas, en commençant par la droite.']] },
+
+  { titre: 'Le tayammum', ar: 'التَّيَمُّم', sous: 'Se purifier avec de la terre',
+    intro: "Quand on n'a pas d'eau, ou qu'on ne peut pas l'utiliser, Allah nous permet de nous purifier avec de la terre propre : c'est le tayammum. C'est une facilité d'Allah, utilisée seulement en cas de besoin.",
+    blocs: [
+      { t: 'Qui peut le faire ?', ar: '', k: 's', items: [['Le voyageur qui n\'a pas d\'eau', 'المُسَافِر'], ['Le malade qui ne peut pas utiliser l\'eau', 'المَرِيض'], ['Celui qui est chez lui en bonne santé, sans eau, et qui craint de dépasser l\'heure de la prière', 'الحَاضِرُ الصَّحِيح']] },
+      { t: 'Avec quoi ?', ar: 'الصَّعِيدُ الطَّاهِر', k: 's', items: [['La terre, ou un sol naturel propre (sable, pierre…)', '']] },
+      { t: 'Actes obligatoires', ar: 'الفَرَائِض', k: 'o', items: [['L\'intention', 'النِّيَّة'], ['Utiliser un sol pur', 'الصَّعِيد'], ['Essuyer le visage', 'مَسْحُ الوَجْه'], ['Essuyer les mains jusqu\'aux poignets', 'مَسْحُ اليَدَيْنِ إِلَى الكُوعَيْن'], ['Frapper une 1ʳᵉ fois le sol avec les mains', 'الضَّرْبَةُ الأُولَى'], ['Sans interruption', 'الفَوْر'], ['Le faire une fois l\'heure de la prière arrivée, juste avant de prier', 'دُخُولُ الوَقْت']] },
+      { t: 'Actes recommandés', ar: 'السُّنَن', k: 'r', items: [['Frapper le sol une 2ᵉ fois', 'تَجْدِيدُ الصَّعِيد'], ['Essuyer des poignets jusqu\'aux coudes', 'مَسْحُ الكُوعَيْنِ إِلَى المِرْفَقَيْن'], ['Suivre l\'ordre', 'التَّرْتِيب']] },
+      { t: 'Actes méritoires', ar: 'الفَضَائِل', k: 'm', items: [['Dire « Bismillâh »', 'التَّسْمِيَة'], ['Commencer par la droite', ''], ['La méthode des compagnons : de l\'extérieur vers l\'intérieur du bras, du haut vers le bas', 'الوَصْفُ الحَمِيد']] },
+      { t: 'Ce qui l\'annule', ar: 'النَّوَاقِض', k: 'd', items: [['Tout ce qui annule les ablutions', '']] },
+      { t: 'Ce qu\'il permet', ar: '', k: 'r', items: [['Une seule prière obligatoire', ''], ['Des prières surérogatoires, toucher et réciter le Coran, faire le tawâf, à condition de les faire juste après la prière', '']] },
+      { t: 'À savoir', ar: '', k: 's', items: [['Il rend l\'adoration permise…', 'مُبِيح'], ['… mais il n\'enlève pas l\'état d\'impureté', 'لَا يَرْفَعُ الحَدَث'], ['On ne le fait pas avant l\'heure de la prière', ''], ['On l\'utilise seulement en cas de nécessité', 'الاِضْطِرَار']] }
+    ],
+    q: [['Avec quoi fait-on le tayammum ?', ['Avec du lait', 'Avec de la terre propre', 'Avec du sable mouillé de mer seulement'], 1, 'On utilise la terre ou un sol naturel propre (le sa‘îd).'],
+      ['Jusqu\'où essuie-t-on les mains obligatoirement ?', ['Jusqu\'aux poignets', 'Jusqu\'aux épaules', 'Seulement les doigts'], 0, 'L\'obligatoire, c\'est jusqu\'aux poignets ; jusqu\'aux coudes, c\'est recommandé.'],
+      ['Combien de prières obligatoires peut-on faire avec un tayammum ?', ['Une seule', 'Deux', 'Toutes celles de la journée'], 0, 'Un tayammum permet une seule prière obligatoire.'],
+      ['Peut-on faire le tayammum avant l\'heure de la prière ?', ['Oui', 'Non'], 1, 'On le fait quand l\'heure est arrivée, juste avant de prier.']] },
+
+  { titre: 'Réparer un oubli', ar: 'نِسْيَانٌ فِي الوُضُوء', sous: 'J\'ai oublié un geste des ablutions',
+    intro: "Tout le monde peut oublier ! Ce qu'on fait dépend de ce qu'on a oublié : un acte obligatoire ou un acte recommandé.", arbre: true,
+    q: [['J\'ai oublié de laver mon visage et je m\'en rends compte tout de suite. Je…', ['Lave le visage puis la suite des gestes', 'Lave seulement le visage', 'Ne fais rien'], 0, 'Après un court moment, on rattrape l\'acte obligatoire et ce qui vient après.'],
+      ['J\'ai oublié un acte obligatoire et je m\'en rends compte longtemps après. Je…', ['Refais tout depuis le début', 'Rattrape seulement cet acte', 'Ne fais rien'], 1, 'Après un long moment, on rattrape l\'acte obligatoire seul.'],
+      ['J\'ai prié sans avoir réparé l\'oubli d\'un acte OBLIGATOIRE. Ma prière est…', ['Valable', 'Pas valable'], 1, 'Elle n\'est pas valable : il faut réparer les ablutions et refaire la prière.'],
+      ['J\'ai prié en ayant oublié de me rincer la bouche (recommandé). Ma prière est…', ['Valable', 'Pas valable'], 0, 'Elle est valable : on rattrape juste l\'acte recommandé pour les prochaines prières.']] },
+
+  { titre: 'Les actes de la prière', ar: 'أَفْعَالُ الصَّلَاة', sous: 'Ce qu\'on fait en priant', voix: true,
+    intro: "Dans la prière, il y a des gestes et des paroles obligatoires (sans eux la prière n'est pas valable), recommandés, méritoires, et des choses à éviter.",
+    blocs: [
+      { t: 'Actes obligatoires', ar: 'الفَرَائِض', k: 'o', items: [['L\'intention de faire telle prière, au même moment que…', 'النِّيَّة'], ['… le premier « Allâhu akbar » (takbîrat al-ihrâm)', 'تَكْبِيرَةُ الإِحْرَام'], ['Être debout en le disant', ''], ['Réciter la Fâtiha, debout', 'الفَاتِحَة'], ['S\'incliner, puis se relever', 'الرُّكُوع وَالرَّفْعُ مِنْه'], ['Se prosterner en posant le front, puis se relever', 'السُّجُود وَالرَّفْعُ مِنْه'], ['Rester calme et immobile un instant dans chaque position', 'الطُّمَأْنِينَة'], ['Se tenir bien droit', 'الاِعْتِدَال'], ['Faire tout dans l\'ordre', 'التَّرْتِيب'], ['Dire le salâm, assis', 'السَّلَام']] },
+      { t: 'Actes recommandés', ar: 'السُّنَن', k: 'r', items: [['Le second appel (l\'iqâma)', 'الإِقَامَة'], ['Réciter une sourate après la Fâtiha, debout', 'السُّورَة'], ['Réciter à voix haute ou basse quand il le faut (voir le tableau)', 'الجَهْر وَالسِّرّ'], ['Dire « Sami‘a llâhu liman hamidah » en se relevant', 'سَمِعَ اللَّهُ لِمَنْ حَمِدَه'], ['Tous les « Allâhu akbar » sauf le premier', 'التَّكْبِير'], ['Réciter le tashahhud, assis', 'التَّشَهُّد'], ['Réciter la Fâtiha avant la sourate', ''], ['Derrière l\'imam : le 2ᵉ et le 3ᵉ salâm', ''], ['Dire le salâm obligatoire à voix haute', ''], ['Prier sur le Prophète ﷺ', 'الصَّلَاةُ عَلَى النَّبِيّ'], ['Se prosterner aussi sur le nez, les mains, les genoux et les orteils', ''], ['Placer une sutra devant soi quand on prie seul', 'السُّتْرَة']] },
+      { t: 'Actes méritoires', ar: 'الفَضَائِل', k: 'm', items: [['Lever les mains au niveau des oreilles au premier takbîr', ''], ['Dire « Rabbanâ wa laka l-hamd » en se relevant', 'رَبَّنَا وَلَكَ الحَمْد'], ['Dire « Âmîn » après la Fâtiha', 'آمِين'], ['Glorifier Allah pendant l\'inclinaison', 'سُبْحَانَ رَبِّيَ العَظِيم'], ['Faire des douas pendant la prosternation', ''], ['Allonger la récitation au Fajr, un peu moins au Dhuhr ; la raccourcir au Maghrib et à l\'‘Asr ; longueur moyenne à l\'‘Ichâ’', ''], ['Réciter les sourates dans l\'ordre du Coran', ''], ['Faire le qunût à voix basse au Fajr, dans la 2ᵉ unité, avant l\'inclinaison', 'القُنُوت'], ['Faire des douas après le 2ᵉ tashahhud, plus long que le premier', ''], ['Tourner la tête à droite au salâm', ''], ['Bouger l\'index droit pendant le tashahhud', '']] },
+      { t: 'Actes détestables', ar: 'المَكْرُوهَات', k: 'd', items: [['Se détourner de la qibla (tourner la tête)', ''], ['Fermer les yeux', ''], ['Dire la basmala ou « a‘ûdhu billâh » avant la Fâtiha dans les prières obligatoires', ''], ['Se tenir sur une seule jambe', ''], ['Coller les pieds l\'un contre l\'autre', ''], ['Avoir une pièce ou autre chose dans la bouche', ''], ['Avoir dans la poche ou la manche ce qui détourne de la prière', ''], ['Penser aux choses de ce monde', '']] }
+    ],
+    q: [['Le premier « Allâhu akbar » de la prière s\'appelle…', ['Takbîrat al-ihrâm', 'Le tashahhud', 'Le qunût'], 0, 'C\'est la takbîrat al-ihrâm : avec elle, on entre dans la prière.'],
+      ['Réciter la Fâtiha, c\'est…', ['Obligatoire', 'Recommandé', 'Méritoire'], 0, 'Sans la Fâtiha, la prière n\'est pas valable.'],
+      ['Dans quelle prière récite-t-on à voix haute dans les 2 unités ?', ['Dhuhr', 'Fajr (Sobh)', '‘Asr'], 1, 'Au Fajr, les 2 unités sont à voix haute ; le Dhuhr et l\'‘Asr sont à voix basse.'],
+      ['Dire « Âmîn » après la Fâtiha, c\'est…', ['Obligatoire', 'Méritoire', 'Détestable'], 1, 'C\'est un acte méritoire.'],
+      ['Fermer les yeux pendant la prière, c\'est…', ['Recommandé', 'Détestable', 'Obligatoire'], 1, 'Selon l\'école malikite, c\'est détestable (makrûh).'],
+      ['Rester immobile un instant dans chaque position, c\'est…', ['Obligatoire', 'Inutile', 'Détestable'], 0, 'La tuma’nîna est obligatoire : on ne prie pas trop vite !']] }
+];
+const VOIX = [['Fajr (Sobh)', '2 unités', 'à voix haute'], ['Dhuhr', '4 unités', 'à voix basse'], ['‘Asr', '4 unités', 'à voix basse'], ['Maghrib', '3 unités', '2 à voix haute, 1 à voix basse'], ['‘Ichâ’', '4 unités', '2 à voix haute, 2 à voix basse']];
+
+function vPriere() {
+  const faits = Object.keys(data.quizP || {}).length;
+  return haut('Ma prière', 'Se purifier et bien prier') + `
+  <div class="card" style="background:#FFF3D6;margin-bottom:12px"><p style="margin:0;color:#4A3608"><b>Obligatoire</b> (fard) : si on l'oublie, ce n'est pas valable. <b>Recommandé</b> (sunna) : le Prophète ﷺ le faisait souvent. <b>Méritoire</b> (fadîla) : un bonus de récompense. <b>Détestable</b> (makrûh) : mieux vaut l'éviter.</p><p class="sub" style="font-weight:500;margin:6px 0 0">Selon l'école de l'imam Mâlik · ${faits} quiz réussi${faits > 1 ? 's' : ''} sur ${PRIERE.length}</p></div>
+  ${PRIERE.map((l, i) => `<button class="ligne" data-go="regle" data-l="${i}"><span class="num" style="background:${data.quizP?.[i] != null ? '#CDEBDD' : '#D6E6FA'}">${i + 1}</span>
+    <span style="flex:1"><span style="display:block;font-weight:800;font-size:17px;line-height:1.2">${l.titre}</span><span class="ar" lang="ar" style="display:block;font-size:19px;color:#1F5A4A">${l.ar}</span><span class="sub" style="font-weight:500">${l.sous}</span></span>${svg('droite', 20, '#4A5C55')}</button>`).join('')}`;
+}
+
+function blocP(b) {
+  const [c, bg] = COUL_P[b.k];
+  return `<div class="card" style="background:${bg}">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><b style="flex:1;font-size:18px;color:${c}">${b.t}</b>${b.ar ? `<span class="ar" lang="ar" style="font-size:20px;color:${c}">${b.ar}</span>` : ''}</div>
+    ${b.items.map(([fr, ar], j) => `<div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;${j ? 'border-top:1px solid rgba(0,0,0,.07)' : ''}"><span style="flex:none;width:24px;height:24px;border-radius:50%;background:${c};color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px">${j + 1}</span><span style="flex:1"><span style="font-weight:600;line-height:1.35">${fr}</span>${ar ? `<span class="ar" lang="ar" dir="rtl" style="display:block;font-size:19px;color:${c};text-align:right">${ar}</span>` : ''}</span></div>`).join('')}
+  </div>`;
+}
+
+function vRegle() {
+  const l = PRIERE[etat.l], N = PRIERE.length;
+  const boite = (t, s, c, bg) => `<div style="background:${bg};border:3px solid ${c};border-radius:16px;padding:10px;text-align:center;font-weight:700;line-height:1.3">${t}${s ? `<div class="sub" style="font-weight:500;margin-top:2px">${s}</div>` : ''}</div>`;
+  const fleche = '<div style="text-align:center;font-size:20px;color:#4A5C55;line-height:1">↓</div>';
+  const arbre = l.arbre ? `<div class="card"><div class="lab" style="color:#A2441A">J'ai oublié un acte obligatoire</div>
+      <div class="grid2" style="margin-top:8px"><div class="pile" style="gap:6px">${boite('Je m\'en rends compte <b>vite</b>', 'après un court moment', '#E07A3F', '#FFF')}${fleche}${boite('Je rattrape l\'acte oublié <b>+ tout ce qui suit</b>', '', '#A2441A', '#FFE9D6')}</div>
+      <div class="pile" style="gap:6px">${boite('Je m\'en rends compte <b>tard</b>', 'après un long moment', '#E07A3F', '#FFF')}${fleche}${boite('Je rattrape l\'acte oublié <b>seul</b>', '', '#A2441A', '#FFE9D6')}</div></div>
+      <p style="margin:10px 0 0;font-weight:700;color:#A2441A">⚠ Les prières faites sans avoir réparé l'oubli d'un acte obligatoire ne sont pas valables : il faut les refaire.</p></div>
+    <div class="card" style="background:#E3F1EA"><div class="lab" style="color:#1E7A55">J'ai oublié un acte recommandé</div>
+      <div style="margin-top:8px">${boite('Je rattrape l\'acte recommandé <b>seul</b>', '', '#1E7A55', '#FFF')}</div>
+      <p style="margin:10px 0 0;font-weight:700;color:#1E7A55">Les prières faites sans l'avoir réparé restent valables.</p></div>` : '';
+  const voix = l.voix ? `<div class="card"><div class="lab" style="color:var(--bleu)">Voix haute ou voix basse ?</div>
+      ${VOIX.map(([p, u, v], j) => `<div style="display:flex;gap:10px;align-items:center;padding:8px 0;${j ? 'border-top:1px solid #E3EDE6' : ''}"><b style="flex:1">${p}</b><span class="sub" style="font-weight:600">${u}</span><span style="flex:1.3;text-align:right;font-weight:600">${v}</span></div>`).join('')}</div>` : '';
+  return haut(l.titre, 'Leçon ' + (etat.l + 1) + ' sur ' + N, 'priere') + `<div class="pile">
+    <div class="ar" lang="ar" style="font-size:32px;color:#1F5A4A;text-align:center">${l.ar}</div>
+    <div class="card"><p style="margin:0;font-size:17px;line-height:1.55">${l.intro}</p></div>
+    ${arbre}${(l.blocs || []).map(blocP).join('')}${voix}
+    ${data.quizP?.[etat.l] != null ? `<div class="card" style="font-weight:700">Quiz réussi : ${data.quizP[etat.l]} bonne${data.quizP[etat.l] > 1 ? 's' : ''} réponse${data.quizP[etat.l] > 1 ? 's' : ''} sur ${l.q.length}</div>` : ''}
+    <div style="display:flex;gap:10px">
+      <button class="big alt" data-go="regle" data-l="${(etat.l + N - 1) % N}" aria-label="Leçon précédente" style="width:58px;padding:0">${svg('gauche', 22)}</button>
+      <button class="big" data-go="quiz" data-qt="p" data-l="${etat.l}" style="flex:1">${svg('quiz', 22)}Quiz${data.quizP?.[etat.l] != null ? ' ✓' : ''}</button>
+      <button class="big alt" data-go="regle" data-l="${(etat.l + 1) % N}" aria-label="Leçon suivante" style="width:58px;padding:0">${svg('droite', 22)}</button>
+    </div></div>`;
+}
+
+const VUES = { priere: vPriere, regle: vRegle, bases: vBases, tajwid: vTajwid, lecon: vLecon, douas: vDouas, hadiths: vHadiths, sira: vSira, chap: vChap, quiz: vQuiz, accueil: vAccueil, sourates: vSourates, fiche: vFiche, recit: vRecit, histoires: vHistoires, histoire: vHistoire, parents: vParents };
+const ONGLET = { priere: 'accueil', regle: 'accueil', bases: 'accueil', tajwid: 'sourates', lecon: 'sourates', douas: 'douas', hadiths: 'hadiths', sira: 'sira', chap: 'sira', quiz: 'sira', accueil: 'accueil', sourates: 'sourates', fiche: 'sourates', recit: 'sourates', histoires: 'sira', histoire: 'sira', parents: 'parents' };
 
 // Enregistrements audio, gardés dans le navigateur de l'appareil (IndexedDB)
 let dbp = null;
@@ -1356,6 +1475,7 @@ document.addEventListener('click', (e) => {
     const qz = quizInfo();
     if (etat.qi >= qz.q.length && etat.score >= Math.ceil(qz.q.length * 2 / 3)) {
       if (etat.qt === 'h') { data.quizH[etat.h] = Math.max(data.quizH[etat.h] ?? 0, etat.score); noter('q', 'Quiz réussi : ' + qz.titre); }
+      else if (etat.qt === 'p') { data.quizP = data.quizP || {}; data.quizP[etat.l] = Math.max(data.quizP[etat.l] ?? 0, etat.score); noter('q', 'Quiz de la prière réussi : ' + qz.titre); }
       else if (etat.qt === 't') { data.quizT[etat.l] = Math.max(data.quizT[etat.l] ?? 0, etat.score); noter('q', 'Quiz de tajwid réussi : ' + qz.titre); }
       else { const id = SIRA[etat.c].id; data.sira = data.sira || {}; data.sira[id] = Math.max(data.sira[id] ?? 0, etat.score); noter('q', 'Quiz de la Sîra réussi : ' + qz.titre); }
       sauver();
@@ -1398,7 +1518,7 @@ document.addEventListener('click', (e) => {
   else if (b.hasAttribute('data-reset')) {
     document.getElementById('confirm').innerHTML = '<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;font-weight:700">Effacer toutes les étoiles ?</span><button class="big" data-reset-ok style="height:48px">Oui, effacer</button><button class="big alt" data-reset-non style="height:48px">Annuler</button></div>';
   }
-  else if (b.hasAttribute('data-reset-ok')) { data = { ...data, notes: {}, lues: [], histo: [], sira: {}, hadiths: [], quizH: {}, quizT: {}, journal: [] }; sauver(); rendre(); }
+  else if (b.hasAttribute('data-reset-ok')) { data = { ...data, notes: {}, lues: [], histo: [], sira: {}, hadiths: [], quizH: {}, quizT: {}, quizP: {}, journal: [] }; sauver(); rendre(); }
   else if (b.dataset.profil) { changerProfil(+b.dataset.profil); rendre(); }
   else if (b.hasAttribute('data-parent-ok')) { const v = document.getElementById('pinparent').value; if (v === profils.code) { etat.parentOk = true; rendre(); } else document.getElementById('pinparentmsg').textContent = 'Code incorrect.'; }
   else if (b.hasAttribute('data-parent-lock')) { etat.parentOk = false; rendre(); window.scrollTo(0, 0); }
