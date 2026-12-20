@@ -663,6 +663,9 @@ const DOUAS = [
    "Ô Allah, prie sur notre Prophète Muhammad, accorde-lui la paix et bénis-le.", 10]
 ];
 
+// Enregistrements réels (hisnmuslim.com, Hisn al-Muslim) pour chaque doua, quand ils existent
+const AUDIO_DOUAS = { 0:90,1:85,3:94,4:82,5:88,6:84,7:81,9:77,10:79,11:80,12:97,14:83,15:92,16:98 };
+const urlHisn = (id) => `https://www.hisnmuslim.com/audio/ar/${id}.mp3`;
 // Hadiths : [arabe, phonétique, français, source]
 const HADITHS = [
   ['خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ', "Khayroukoum man ta'allama l-qour'âna wa 'allamah.", "Le meilleur d'entre vous est celui qui a appris le Coran et l'a enseigné.", 'Al-Bukhârî'],
@@ -684,7 +687,7 @@ function parler(txt, langue) {
   arreter(); speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(txt);
   u.lang = langue === 'ar' ? 'ar-SA' : 'fr-FR';
-  const v = speechSynthesis.getVoices().find((x) => x.lang.toLowerCase().startsWith(langue));
+  const vs = speechSynthesis.getVoices().filter((x) => x.lang.toLowerCase().startsWith(langue)); const v = vs.find((x) => /premium|enhanced|amélior|natural|neural|siri/i.test(x.name)) || vs.find((x) => !/compact/i.test(x.name)) || vs[0];
   if (v) u.voice = v; else if (langue === 'ar') toast("Pas de voix arabe sur cet appareil : ajoute-la dans Réglages › Accessibilité › Contenu énoncé › Voix (iPhone) ou dans les réglages de synthèse vocale (Android).");
   u.rate = langue === 'ar' ? 0.8 : 0.95;
   speechSynthesis.speak(u);
@@ -701,7 +704,11 @@ function vDouas() {
   <div class="card" style="margin-bottom:10px">
     <div style="display:flex;align-items:center;gap:10px"><span class="num" style="background:#FFE7B3">1</span><b style="flex:1">Âyat al-Kursî, Al-Ikhlâs, Al-Falaq et An-Nâs</b><span class="sub" style="white-space:nowrap">3 fois</span></div>
     <p style="margin:6px 0 8px">Récite Âyat al-Kursî une fois, puis les trois dernières sourates trois fois.</p>
-    <div style="display:flex;flex-wrap:wrap;gap:8px">${[['kursi', 'Âyat al-Kursî'], [112, 'Al-Ikhlâs'], [113, 'Al-Falaq'], [114, 'An-Nâs']].map(([n, t]) => `<button class="mini" data-go="fiche" data-n="${n}">${t}</button>`).join('')}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <button class="mini" data-url="75" style="background:#1F5A4A;color:#fff"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Écouter Âyat al-Kursî</button>
+      <button class="mini" data-url="76" style="background:#1F5A4A;color:#fff"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Écouter les 3 sourates</button>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${[['kursi', 'Âyat al-Kursî'], [112, 'Al-Ikhlâs'], [113, 'Al-Falaq'], [114, 'An-Nâs']].map(([n, t]) => `<button class="mini" data-go="fiche" data-n="${n}">Ouvrir ${t}</button>`).join('')}</div>
   </div>
   ${DOUAS.map(([ar, ph, fr, fois], i) => {
     const k = c[i] || 0, fini = k >= fois;
@@ -711,10 +718,13 @@ function vDouas() {
       <div class="ar" lang="ar" dir="rtl" style="font-size:24px;line-height:1.8;text-align:right;margin-top:8px">${ar}</div>
       <p style="margin:6px 0 0;font-style:italic;color:#1F5A4A">${ph}</p>
       <p style="margin:6px 0 0;color:var(--sub)">${fr}</p>
-      ${boutonsEcoute('d' + i)}
+      ${AUDIO_DOUAS[i] ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+        <button class="mini" data-url="${AUDIO_DOUAS[i]}" style="background:#1F5A4A;color:#fff"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Écouter en arabe</button>
+        <button class="mini" data-dire="d${i}:fr"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>En français</button></div>` : boutonsEcoute('d' + i)}
     </div>`;
   }).join('')}
-  <button class="big alt" data-recommencer style="width:100%">Recommencer les compteurs</button>`;
+  <button class="big alt" data-recommencer style="width:100%">Recommencer les compteurs</button>
+  <p class="sub" style="font-weight:500;margin-top:10px">Voix réelles en arabe : hisnmuslim.com (Hisn al-Muslim). Les autres lectures utilisent la voix du téléphone.</p>`;
 }
 
 function vHadiths() {
@@ -783,6 +793,11 @@ const LECONS = [
     ] }
 ];
 
+function ecouterUrl(url) {
+  arreter(); try { speechSynthesis.cancel(); } catch (e) {}
+  audio.src = url;
+  audio.play().catch(() => toast("Le son n'a pas pu démarrer. Vérifie le volume et la connexion internet."));
+}
 function ecouterVerset(s, a) {
   arreter(); try { speechSynthesis.cancel(); } catch (e) {}
   audio.src = `https://everyayah.com/data/Alafasy_64kbps/${pad(s)}${pad(a)}.mp3`;
@@ -951,6 +966,7 @@ document.addEventListener('click', (e) => {
     if (etat.qi >= SIRA[etat.c].q.length) { const id = SIRA[etat.c].id; data.sira = data.sira || {}; if (etat.score >= 2) { data.sira[id] = Math.max(data.sira[id] ?? 0, etat.score); sauver(); } }
     rendre(); window.scrollTo(0, 0);
   }
+  else if (b.dataset.url) { ecouterUrl(urlHisn(b.dataset.url)); }
   else if (b.dataset.verset) { const [s, a] = b.dataset.verset.split(':').map(Number); ecouterVerset(s, a); }
   else if (b.dataset.lettre) { parler(b.dataset.lettre, 'ar'); }
   else if (b.dataset.dire) { const [k, l] = b.dataset.dire.split(':'); const i = +k.slice(1); const src = k[0] === 'd' ? DOUAS[i] : HADITHS[i]; parler(l === 'ar' ? src[0] : src[2], l); }
