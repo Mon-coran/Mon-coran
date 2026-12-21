@@ -499,7 +499,7 @@ const etoile = (s, on = true) => `<svg width="${s}" height="${s}" viewBox="0 0 2
 const etoiles = (n, s = 16) => `<span class="etoiles" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 3">${[1,2,3].map((i) => etoile(s, i <= n)).join('')}</span>`;
 
 const CLE = 'coran-enfants-v1', CLE2 = 'coran-enfants-profils';
-const VIDE = () => ({ prenom: '', defis: [], partiel: {}, notes: {}, lues: [], histo: [], sira: {}, hadiths: [], quizH: {}, quizT: {}, quizP: {}, quizN: {}, quizA: {}, revise: {}, salat: {}, journal: [], objectif: 5, derniere: 105 });
+const VIDE = () => ({ prenom: '', defis: [], partiel: {}, notes: {}, lues: [], histo: [], sira: {}, hadiths: [], quizH: {}, quizT: {}, quizP: {}, quizN: {}, quizA: {}, quizSN: {}, revise: {}, salat: {}, journal: [], objectif: 5, derniere: 105 });
 let profils = { actif: 0, liste: [], code: '' };
 try {
   const p = JSON.parse(localStorage.getItem(CLE2));
@@ -514,7 +514,7 @@ const sauver = () => { profils.liste[profils.actif] = data; try { localStorage.s
 function noter(k, l) { data.journal = [{ t: Date.now(), k, l }, ...(data.journal || [])].slice(0, 300); }
 function changerProfil(i) { sauver(); profils.actif = i; data = profils.liste[i]; sauver(); }
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const totalDe = (d) => Object.values(d.notes).reduce((a, b) => a + b, 0) + d.lues.length + Object.keys(d.sira || {}).length + (d.hadiths || []).length + Object.keys(d.quizH || {}).length + Object.keys(d.quizT || {}).length + Object.keys(d.quizP || {}).length + Object.keys(d.quizN || {}).length + Object.keys(d.quizA || {}).length + joursComplets(d);
+const totalDe = (d) => Object.values(d.notes).reduce((a, b) => a + b, 0) + d.lues.length + Object.keys(d.sira || {}).length + (d.hadiths || []).length + Object.keys(d.quizH || {}).length + Object.keys(d.quizT || {}).length + Object.keys(d.quizP || {}).length + Object.keys(d.quizN || {}).length + Object.keys(d.quizA || {}).length + Object.keys(d.quizSN || {}).length + joursComplets(d);
 const total = () => totalDe(data);
 
 let etat = { vue: profils.liste.length === 1 && !profils.liste[0].prenom && !profils.vu && !(profils.liste[0].histo || []).length ? 'bienvenue' : 'accueil', juz: 30, cat: 'comp', idx: 0, note: 0, fini: false, trad: true, cache: false, repete: false };
@@ -646,11 +646,12 @@ function vAccueil() {
     <button data-go="priere" class="card" style="border:0;text-align:left;min-height:120px;background:#E3ECF8">${svg('goutte', 30, '#2F5D9E')}<div style="font-weight:800;font-size:18px;margin-top:6px">Ma prière</div><div class="sub">Ablutions et règles</div></button>
     <button data-go="arabe" class="card" style="border:0;text-align:left;min-height:120px;background:#FDECF1"><span class="ar" lang="ar" style="font-size:30px;color:#A23D5C;line-height:1">أ ب ت</span><div style="font-weight:800;font-size:18px;margin-top:6px">Langue arabe</div><div class="sub">Alphabet, mots et quiz</div></button>
     <button data-go="noms" class="card" style="border:0;text-align:left;min-height:120px;background:#FFF3D6">${etoile(30)}<div style="font-weight:800;font-size:18px;margin-top:6px">Les 99 noms</div><div class="sub">Les noms d'Allah</div></button>
+    <button data-go="s114" class="card" style="border:0;text-align:left;min-height:120px;background:#E3F1EA"><span style="font-size:26px;font-weight:800;color:#1E7A55;line-height:1">114</span><div style="font-weight:800;font-size:18px;margin-top:6px">Noms des sourates</div><div class="sub">Les 114 sourates</div></button>
+    <button data-go="tuhfa" class="card" style="border:0;text-align:left;min-height:120px;background:#E3ECF8">${svg('livre', 30, '#2F5D9E')}<div style="font-weight:800;font-size:18px;margin-top:6px">Tuhfat al-Atfâl</div><div class="sub">Le poème du tajwid</div></button>
     <button data-go="tajwid" class="card" style="border:0;text-align:left;min-height:120px">${svg('sourates', 30, '#7B4FB5')}<div style="font-weight:800;font-size:18px;margin-top:6px">Tajwid</div><div class="sub">${LECONS.length} leçons</div></button>
     <button data-go="sira" class="card" style="border:0;text-align:left;min-height:120px">${svg('lune', 30, '#1F5A4A')}<div style="font-weight:800;font-size:18px;margin-top:6px">La Sîra</div><div class="sub">${SIRA.length} chapitres et quiz</div></button>
     <button data-go="hadiths" class="card" style="border:0;text-align:left;min-height:120px">${svg('bulle', 30, '#1F5A4A')}<div style="font-weight:800;font-size:18px;margin-top:6px">Hadiths</div><div class="sub">${HADITHS.length} paroles du Prophète ﷺ</div></button>
   </div>
-  <button data-go="tuhfa" class="card" style="border:0;text-align:left;width:100%;margin-top:12px;display:flex;align-items:center;gap:12px;background:#E3ECF8">${svg('livre', 30, '#2F5D9E')}<span style="flex:1"><span style="font-weight:800;font-size:18px">Tuhfat al-Atfâl</span> <span class="ar" lang="ar" style="font-size:19px;color:#2F5D9E">تحفة الأطفال</span><br><span class="sub">Le poème du tajwid, avec écoute</span></span>${svg('droite', 20, '#4A5C55')}</button>
   <h2>Mes dernières étoiles</h2>
   <div class="pile">${(data.histo || []).slice(0, 4).map((n) => { const s = sour(n), v = data.notes[n]; return s && v ? `<button class="ligne" data-go="fiche" data-n="${s.n}"><span class="num" style="background:#CDEBDD">${s.n}</span><span style="flex:1;font-weight:700">${s.fr}</span>${etoiles(v, 18)}</button>` : ''; }).join('') || '<div class="card sub">Récite ta première sourate pour gagner des étoiles !</div>'}</div>`;
 }
@@ -783,7 +784,7 @@ const BADGES = [
   ['Âyat al-Kursî', (d) => !!d.notes.kursi], ['Al-Kahf', (d) => !!d.notes[18]],
   ['Lecteur', (d) => d.lues.length >= 10], ['Grand lecteur', (d) => d.lues.length >= HISTOIRES.length],
   ['Petit muhaddith', (d) => (d.hadiths || []).length >= 5], ['Tous les hadiths', (d) => (d.hadiths || []).length >= HADITHS.length],
-  ['Historien de la Sîra', (d) => Object.keys(d.sira || {}).length >= SIRA.length], ['Champion du tajwid', (d) => Object.keys(d.quizT || {}).length >= LECONS.length], ['Je sais prier', (d) => Object.keys(d.quizP || {}).length >= PRIERE.length], ['7 jours de prière', (d) => joursComplets(d) >= 7], ['Les 99 noms', (d) => Object.keys(d.quizN || {}).length >= GROUPES_N.length], ['Petit arabisant', (d) => ['alpha', 'formes', 'voy'].every((k) => (d.quizA || {})[k] != null)], ['Vocabulaire arabe', (d) => Object.keys(VOCAB).every((k) => (d.quizA || {})['v-' + k] != null)], ['40 jours de prière', (d) => joursComplets(d) >= 40]
+  ['Historien de la Sîra', (d) => Object.keys(d.sira || {}).length >= SIRA.length], ['Champion du tajwid', (d) => Object.keys(d.quizT || {}).length >= LECONS.length], ['Je sais prier', (d) => Object.keys(d.quizP || {}).length >= PRIERE.length], ['7 jours de prière', (d) => joursComplets(d) >= 7], ['Les 114 sourates', (d) => Object.keys(d.quizSN || {}).length >= TRANCHES_S.length], ['Les 99 noms', (d) => Object.keys(d.quizN || {}).length >= GROUPES_N.length], ['Petit arabisant', (d) => ['alpha', 'formes', 'voy'].every((k) => (d.quizA || {})[k] != null)], ['Vocabulaire arabe', (d) => Object.keys(VOCAB).every((k) => (d.quizA || {})['v-' + k] != null)], ['40 jours de prière', (d) => joursComplets(d) >= 40]
 ];
 // --- Défis créés par les parents ---
 const TYPES_DEFI = {
@@ -792,7 +793,7 @@ const TYPES_DEFI = {
   histoires: { nom: 'Lire des histoires', compte: (d) => d.lues.length, unite: 'histoire' },
   hadiths: { nom: 'Apprendre des hadiths', compte: (d) => (d.hadiths || []).length, unite: 'hadith' },
   sira: { nom: 'Réussir des quiz de la Sîra', compte: (d) => Object.keys(d.sira || {}).length, unite: 'quiz' },
-  quiz: { nom: 'Réussir des quiz (histoires, tajwid, prière, arabe…)', compte: (d) => Object.keys(d.quizH || {}).length + Object.keys(d.quizT || {}).length + Object.keys(d.quizP || {}).length + Object.keys(d.quizN || {}).length + Object.keys(d.quizA || {}).length, unite: 'quiz' },
+  quiz: { nom: 'Réussir des quiz (histoires, tajwid, prière, arabe…)', compte: (d) => Object.keys(d.quizH || {}).length + Object.keys(d.quizT || {}).length + Object.keys(d.quizP || {}).length + Object.keys(d.quizN || {}).length + Object.keys(d.quizA || {}).length + Object.keys(d.quizSN || {}).length, unite: 'quiz' },
   salat: { nom: 'Faire ses 5 prières pendant des jours', compte: (d) => joursComplets(d), unite: 'jour' },
   etoiles: { nom: 'Gagner des étoiles', compte: (d) => totalDe(d), unite: 'étoile' }
 };
@@ -901,7 +902,7 @@ function vParentsContenu() {
       ${pctSem >= 100 ? '<p style="margin:8px 0 0;font-weight:800;color:#1E7A55">Objectif atteint, machâ’Allah !</p>' : ''}</div>
     <div class="grid2">${stat(valides + '/' + SOURATES.length, 'sourates récitées')}${stat(data.lues.length + '/' + HISTOIRES.length, 'histoires lues')}
       ${stat(Object.keys(data.sira || {}).length + '/' + SIRA.length, 'quiz de la Sîra')}${stat((data.hadiths || []).length + '/' + HADITHS.length, 'hadiths appris')}
-      ${stat(Object.keys(data.quizH || {}).length + '/' + Object.keys(QUIZ_H).length, 'quiz des histoires')}${stat(Object.keys(data.quizT || {}).length + '/' + LECONS.length, 'quiz de tajwid')}${stat(Object.keys(data.quizP || {}).length + '/' + PRIERE.length, 'quiz de la prière')}${stat(joursComplets(data), 'jours avec les 5 prières')}${stat(Object.keys(data.quizN || {}).length + '/' + GROUPES_N.length, 'quiz des 99 noms')}${stat(Object.keys(data.quizA || {}).length + '/' + (3 + Object.keys(VOCAB).length), 'quiz d\'arabe')}</div>
+      ${stat(Object.keys(data.quizH || {}).length + '/' + Object.keys(QUIZ_H).length, 'quiz des histoires')}${stat(Object.keys(data.quizT || {}).length + '/' + LECONS.length, 'quiz de tajwid')}${stat(Object.keys(data.quizP || {}).length + '/' + PRIERE.length, 'quiz de la prière')}${stat(joursComplets(data), 'jours avec les 5 prières')}${stat(Object.keys(data.quizN || {}).length + '/' + GROUPES_N.length, 'quiz des 99 noms')}${stat(Object.keys(data.quizSN || {}).length + '/' + TRANCHES_S.length, 'quiz des noms de sourates')}${stat(Object.keys(data.quizA || {}).length + '/' + (3 + Object.keys(VOCAB).length), 'quiz d\'arabe')}</div>
     <div style="font-weight:800;margin-top:10px">Ses prières cette semaine</div><div style="margin-top:6px">${semaineHTML()}</div>
     <div class="card"><div style="font-weight:800">Badges · ${gagnes.length}/${BADGES.length}</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${BADGES.map(([n, f]) => { const ok = f(data); return `<span style="padding:6px 10px;border-radius:999px;font-weight:700;font-size:14px;${ok ? 'background:#FFE7B3;color:#6B4600' : 'background:#EEF3EF;color:#8A9A93'}">${ok ? '★ ' : ''}${n}</span>`; }).join('')}</div></div>
@@ -957,6 +958,7 @@ function vChap() {
 
 function quizInfo() {
   if (etat.qt === 'h') { const x = HISTOIRES.find((y) => y.id === etat.h); return { titre: x.titre, q: QUIZ_H[x.id] || [], retour: 'histoire', nom: 'l\'histoire' }; }
+  if (etat.qt === 'sn') return { titre: 'Sourates ' + TRANCHES_S[etat.l].join(' à '), q: etat.qz || [], retour: 's114', nom: 'la liste' };
   if (etat.qt === 'n') return { titre: 'Les noms ' + (GROUPES_N[etat.l][0] + 1) + ' à ' + GROUPES_N[etat.l][1], q: etat.qz || [], retour: 'noms', nom: 'la liste' };
   if (etat.qt === 'a') return { titre: etat.h === 'alpha' ? 'L\'alphabet' : etat.h === 'formes' ? 'Les lettres attachées' : etat.h === 'voy' ? 'Les voyelles' : VOCAB[etat.h.slice(2)][0], q: etat.qz || [], retour: 'arabe', nom: 'la leçon' };
   if (etat.qt === 'p') { const x = PRIERE[etat.l]; return { titre: x.titre, q: x.q, retour: 'regle', nom: 'la leçon' }; }
@@ -969,7 +971,7 @@ function vQuiz() {
   if (etat.qi >= Q) {
     const s = etat.score, ok = s >= besoin;
     const N = SIRA.length;
-    const suite = ['h', 't', 'p', 'n', 'a'].includes(etat.qt) ? `<button class="big" data-go="${c.retour}" ${attrs}>Retour à ${c.nom}</button>`
+    const suite = ['h', 't', 'p', 'n', 'a', 'sn'].includes(etat.qt) ? `<button class="big" data-go="${c.retour}" ${attrs}>Retour à ${c.nom}</button>`
       : (etat.c + 1 < N ? `<button class="big" data-go="chap" data-c="${etat.c + 1}">Chapitre suivant</button>` : '<button class="big" data-go="sira">Tous les chapitres</button>');
     return `<div style="text-align:center;padding-top:24px">
       <div class="pop" style="display:inline-flex;gap:8px">${Array.from({ length: Q }, (_, i) => etoile(i === 1 ? 76 : 60, i < s)).join('')}</div>
@@ -1992,8 +1994,41 @@ const carteSauvegarde = () => `<div class="card"><div style="font-weight:800">Sa
   <p class="sub" style="font-weight:500;margin:4px 0 8px">Crée un fichier avec tous les profils, étoiles, défis et réglages de cet appareil. Garde-le (Fichiers, e-mail, WhatsApp…) pour tout récupérer sur un nouveau téléphone.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="mini" data-sauvegarde style="background:#1F5A4A;color:#fff">Sauvegarder</button><label class="mini" for="restaure" style="cursor:pointer">Restaurer une sauvegarde</label><input id="restaure" type="file" accept="application/json,.json" style="display:none"></div></div>`;
 
-const VUES = { prophete: vProphete, noms: vNoms, arabe: vArabe, bienvenue: vBienvenue, salat: vSalat, tuhfa: vTuhfa, tchap: vTchap, priere: vPriere, regle: vRegle, bases: vBases, tajwid: vTajwid, lecon: vLecon, douas: vDouas, hadiths: vHadiths, sira: vSira, chap: vChap, quiz: vQuiz, accueil: vAccueil, sourates: vSourates, fiche: vFiche, recit: vRecit, histoires: vHistoires, histoire: vHistoire, parents: vParents };
-const ONGLET = { prophete: 'sira', noms: 'accueil', arabe: 'accueil', bienvenue: 'accueil', salat: 'accueil', tuhfa: 'sourates', tchap: 'sourates', priere: 'accueil', regle: 'accueil', bases: 'accueil', tajwid: 'sourates', lecon: 'sourates', douas: 'douas', hadiths: 'hadiths', sira: 'sira', chap: 'sira', quiz: 'sira', accueil: 'accueil', sourates: 'sourates', fiche: 'sourates', recit: 'sourates', histoires: 'sira', histoire: 'sira', parents: 'parents' };
+// --- Les noms des 114 sourates ---
+const S114 = [[1, "Al-Fâtiha", "الفاتحة", "L'Ouverture", 7, 1], [2, "Al-Baqara", "البقرة", "La Vache", 286, 0], [3, "Âl ‘Imrân", "آل عمران", "La Famille de ‘Imrân", 200, 0], [4, "An-Nisâ’", "النساء", "Les Femmes", 176, 0], [5, "Al-Mâ’ida", "المائدة", "La Table servie", 120, 0], [6, "Al-An‘âm", "الأنعام", "Les Troupeaux", 165, 1], [7, "Al-A‘râf", "الأعراف", "Les Murailles", 206, 1], [8, "Al-Anfâl", "الأنفال", "Le Butin", 75, 0], [9, "At-Tawba", "التوبة", "Le Repentir", 129, 0], [10, "Yûnus", "يونس", "Jonas", 109, 1], [11, "Hûd", "هود", "Hûd", 123, 1], [12, "Yûsuf", "يوسف", "Joseph", 111, 1], [13, "Ar-Ra‘d", "الرعد", "Le Tonnerre", 43, 0], [14, "Ibrâhîm", "إبراهيم", "Abraham", 52, 1], [15, "Al-Hijr", "الحجر", "Al-Hijr", 99, 1], [16, "An-Nahl", "النحل", "Les Abeilles", 128, 1], [17, "Al-Isrâ’", "الإسراء", "Le Voyage nocturne", 111, 1], [18, "Al-Kahf", "الكهف", "La Caverne", 110, 1], [19, "Maryam", "مريم", "Marie", 98, 1], [20, "Tâ-Hâ", "طه", "Tâ-Hâ", 135, 1], [21, "Al-Anbiyâ’", "الأنبياء", "Les Prophètes", 112, 1], [22, "Al-Hajj", "الحج", "Le Pèlerinage", 78, 0], [23, "Al-Mu’minûn", "المؤمنون", "Les Croyants", 118, 1], [24, "An-Nûr", "النور", "La Lumière", 64, 0], [25, "Al-Furqân", "الفرقان", "Le Discernement", 77, 1], [26, "Ash-Shu‘arâ’", "الشعراء", "Les Poètes", 227, 1], [27, "An-Naml", "النمل", "Les Fourmis", 93, 1], [28, "Al-Qasas", "القصص", "Le Récit", 88, 1], [29, "Al-‘Ankabût", "العنكبوت", "L'Araignée", 69, 1], [30, "Ar-Rûm", "الروم", "Les Romains", 60, 1], [31, "Luqmân", "لقمان", "Luqmân", 34, 1], [32, "As-Sajda", "السجدة", "La Prosternation", 30, 1], [33, "Al-Ahzâb", "الأحزاب", "Les Coalisés", 73, 0], [34, "Saba’", "سبأ", "Saba", 54, 1], [35, "Fâtir", "فاطر", "Le Créateur", 45, 1], [36, "Yâ-Sîn", "يس", "Yâ-Sîn", 83, 1], [37, "As-Sâffât", "الصافات", "Les Rangés en rangs", 182, 1], [38, "Sâd", "ص", "Sâd", 88, 1], [39, "Az-Zumar", "الزمر", "Les Groupes", 75, 1], [40, "Ghâfir", "غافر", "Celui qui pardonne", 85, 1], [41, "Fussilat", "فصلت", "Les Versets détaillés", 54, 1], [42, "Ash-Shûrâ", "الشورى", "La Consultation", 53, 1], [43, "Az-Zukhruf", "الزخرف", "L'Ornement", 89, 1], [44, "Ad-Dukhân", "الدخان", "La Fumée", 59, 1], [45, "Al-Jâthiya", "الجاثية", "L'Agenouillée", 37, 1], [46, "Al-Ahqâf", "الأحقاف", "Les Dunes", 35, 1], [47, "Muhammad", "محمد", "Muhammad", 38, 0], [48, "Al-Fath", "الفتح", "La Victoire éclatante", 29, 0], [49, "Al-Hujurât", "الحجرات", "Les Appartements", 18, 0], [50, "Qâf", "ق", "Qâf", 45, 1], [51, "Adh-Dhâriyât", "الذاريات", "Les Vents qui dispersent", 60, 1], [52, "At-Tûr", "الطور", "Le Mont", 49, 1], [53, "An-Najm", "النجم", "L'Étoile", 62, 1], [54, "Al-Qamar", "القمر", "La Lune", 55, 1], [55, "Ar-Rahmân", "الرحمن", "Le Tout Miséricordieux", 78, 0], [56, "Al-Wâqi‘a", "الواقعة", "L'Événement", 96, 1], [57, "Al-Hadîd", "الحديد", "Le Fer", 29, 0], [58, "Al-Mujâdila", "المجادلة", "La Discussion", 22, 0], [59, "Al-Hashr", "الحشر", "Le Rassemblement", 24, 0], [60, "Al-Mumtahana", "الممتحنة", "L'Éprouvée", 13, 0], [61, "As-Saff", "الصف", "Le Rang", 14, 0], [62, "Al-Jumu‘a", "الجمعة", "Le Vendredi", 11, 0], [63, "Al-Munâfiqûn", "المنافقون", "Les Hypocrites", 11, 0], [64, "At-Taghâbun", "التغابن", "La Grande Perte", 18, 0], [65, "At-Talâq", "الطلاق", "Le Divorce", 12, 0], [66, "At-Tahrîm", "التحريم", "L'Interdiction", 12, 0], [67, "Al-Mulk", "الملك", "La Royauté", 30, 1], [68, "Al-Qalam", "القلم", "La Plume", 52, 1], [69, "Al-Hâqqa", "الحاقة", "L'Inévitable", 52, 1], [70, "Al-Ma‘ârij", "المعارج", "Les Voies d'ascension", 44, 1], [71, "Nûh", "نوح", "Noé", 28, 1], [72, "Al-Jinn", "الجن", "Les Djinns", 28, 1], [73, "Al-Muzzammil", "المزمل", "L'Enveloppé", 20, 1], [74, "Al-Muddaththir", "المدثر", "Le Revêtu d'un manteau", 56, 1], [75, "Al-Qiyâma", "القيامة", "La Résurrection", 40, 1], [76, "Al-Insân", "الإنسان", "L'Homme", 31, 0], [77, "Al-Mursalât", "المرسلات", "Les Envoyés", 50, 1], [78, "An-Naba’", "النبأ", "La Nouvelle", 40, 1], [79, "An-Nâzi‘ât", "النازعات", "Ceux qui arrachent", 46, 1], [80, "‘Abasa", "عبس", "Il s'est renfrogné", 42, 1], [81, "At-Takwîr", "التكوير", "L'Obscurcissement", 29, 1], [82, "Al-Infitâr", "الانفطار", "La Rupture", 19, 1], [83, "Al-Mutaffifîn", "المطففين", "Les Fraudeurs", 36, 1], [84, "Al-Inshiqâq", "الانشقاق", "La Déchirure", 25, 1], [85, "Al-Burûj", "البروج", "Les Constellations", 22, 1], [86, "At-Târiq", "الطارق", "L'Astre nocturne", 17, 1], [87, "Al-A‘lâ", "الأعلى", "Le Très-Haut", 19, 1], [88, "Al-Ghâshiya", "الغاشية", "L'Enveloppante", 26, 1], [89, "Al-Fajr", "الفجر", "L'Aube", 30, 1], [90, "Al-Balad", "البلد", "La Cité", 20, 1], [91, "Ash-Shams", "الشمس", "Le Soleil", 15, 1], [92, "Al-Layl", "الليل", "La Nuit", 21, 1], [93, "Ad-Duhâ", "الضحى", "Le Jour montant", 11, 1], [94, "Ash-Sharh", "الشرح", "L'Ouverture de la poitrine", 8, 1], [95, "At-Tîn", "التين", "Le Figuier", 8, 1], [96, "Al-‘Alaq", "العلق", "L'Adhérence", 19, 1], [97, "Al-Qadr", "القدر", "La Nuit du Destin", 5, 1], [98, "Al-Bayyina", "البينة", "La Preuve claire", 8, 0], [99, "Az-Zalzala", "الزلزلة", "Le Tremblement de terre", 8, 0], [100, "Al-‘Âdiyât", "العاديات", "Les Coursiers", 11, 1], [101, "Al-Qâri‘a", "القارعة", "Le Fracas", 11, 1], [102, "At-Takâthur", "التكاثر", "La Course aux richesses", 8, 1], [103, "Al-‘Asr", "العصر", "Le Temps", 3, 1], [104, "Al-Humaza", "الهمزة", "Le Calomniateur", 9, 1], [105, "Al-Fîl", "الفيل", "L'Éléphant", 5, 1], [106, "Quraysh", "قريش", "Quraysh", 4, 1], [107, "Al-Mâ‘ûn", "الماعون", "L'Ustensile", 7, 1], [108, "Al-Kawthar", "الكوثر", "L'Abondance", 3, 1], [109, "Al-Kâfirûn", "الكافرون", "Les Mécréants", 6, 1], [110, "An-Nasr", "النصر", "Le Secours", 3, 0], [111, "Al-Masad", "المسد", "Les Fibres", 5, 1], [112, "Al-Ikhlâs", "الإخلاص", "Le Monothéisme pur", 4, 1], [113, "Al-Falaq", "الفلق", "L'Aube naissante", 5, 1], [114, "An-Nâs", "الناس", "Les Hommes", 6, 1]];
+
+const TRANCHES_S = [[1, 19], [20, 38], [39, 57], [58, 76], [77, 95], [96, 114]];
+let filtreS = '', lieuS = 'tout';
+function lignesS114() {
+  const q = filtreS.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’‘']/g, '');
+  return S114.filter(([n, tr, ar, fr, v, m]) => (lieuS === 'tout' || (lieuS === 'm') === !!m) && (!q || String(n) === q || (tr + ' ' + fr).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’‘']/g, '').includes(q) || ar.includes(filtreS.trim())))
+    .map(([n, tr, ar, fr, v, m]) => { const fiche = sour(n);
+      return `<div class="ligne" style="gap:10px"><span class="num" style="background:${m ? '#FFE7B3' : '#CDEBDD'}">${n}</span>
+        <button data-lettre="سورة ${ar}" aria-label="Écouter le nom ${tr}" style="flex:1;text-align:left;border:0;background:none;padding:0;color:var(--ink)"><b style="display:block;font-size:17px">${tr}</b><span class="sub" style="font-weight:600">${fr} · ${v} versets · ${m ? 'La Mecque' : 'Médine'}</span></button>
+        <span class="ar" lang="ar" style="font-size:24px;color:#1F5A4A">${ar}</span>${fiche ? `<button class="ico" data-go="fiche" data-n="${n}" aria-label="Ouvrir la fiche de ${tr}">${svg('droite', 20, '#1F5A4A')}</button>` : ''}</div>`; }).join('') || '<p class="sub">Aucune sourate trouvée.</p>';
+}
+function vS114() {
+  return haut('Les noms des sourates', 'Les 114 sourates du Coran', 'accueil') + `
+  <div class="card" style="margin-bottom:12px"><p style="margin:0">Le Coran a <b>114 sourates</b> et <b>6 236 versets</b>. <span style="background:#FFE7B3;border-radius:6px;padding:0 6px">Jaune</span> : révélée à La Mecque · <span style="background:#CDEBDD;border-radius:6px;padding:0 6px">vert</span> : révélée à Médine. Touche un nom pour l'écouter ; la flèche ouvre la fiche quand elle existe dans l'appli.</p></div>
+  <input id="chs" type="search" placeholder="Chercher : nom, sens ou numéro" value="${esc(filtreS)}" autocomplete="off" style="width:100%;min-height:50px;font-size:17px;margin-bottom:8px">
+  <div class="tabs" role="group" aria-label="Filtrer"><button data-lieus="tout" aria-pressed="${lieuS === 'tout'}">Toutes</button><button data-lieus="m" aria-pressed="${lieuS === 'm'}">La Mecque</button><button data-lieus="d" aria-pressed="${lieuS === 'd'}">Médine</button></div>
+  <div class="pile" id="liste114">${lignesS114()}</div>
+  <h2>Quiz des noms</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${TRANCHES_S.map(([a, b], i) => `<button class="big ${data.quizSN?.[i] != null ? '' : 'alt'}" data-go="quiz" data-qt="sn" data-l="${i}" style="width:100%">Sourates ${a} à ${b}${data.quizSN?.[i] != null ? ' ✓' : ''}</button>`).join('')}</div>`;
+}
+function quizS114(i) {
+  const [a, b] = TRANCHES_S[i], l = S114.slice(a - 1, b);
+  return melanger(l).slice(0, 6).map((s, k) => {
+    const faux = melanger(l.filter((x) => x !== s)).slice(0, 2), opts = melanger([s, ...faux]);
+    if (k % 3 === 0) return [`Que veut dire le nom de la sourate « ${s[1]} » <span class="ar" lang="ar">${s[2]}</span> ?`, opts.map((x) => x[3]), opts.indexOf(s), `${s[1]} veut dire « ${s[3]} ».`];
+    if (k % 3 === 1) return [`Quelle sourate porte le numéro ${s[0]} ?`, opts.map((x) => x[1]), opts.indexOf(s), `La sourate n° ${s[0]} est ${s[1]} (${s[3]}).`];
+    return [`Quelle sourate s'appelle <span class="ar" lang="ar" style="font-size:30px">${s[2]}</span> ?`, opts.map((x) => x[1] + ' · ' + x[3]), opts.indexOf(s), `${s[2]} : ${s[1]}, « ${s[3]} ».`];
+  });
+}
+
+document.addEventListener('input', (e) => { if (e.target.id === 'chs') { filtreS = e.target.value; const l = document.getElementById('liste114'); if (l) l.innerHTML = lignesS114(); } });
+const VUES = { s114: vS114, prophete: vProphete, noms: vNoms, arabe: vArabe, bienvenue: vBienvenue, salat: vSalat, tuhfa: vTuhfa, tchap: vTchap, priere: vPriere, regle: vRegle, bases: vBases, tajwid: vTajwid, lecon: vLecon, douas: vDouas, hadiths: vHadiths, sira: vSira, chap: vChap, quiz: vQuiz, accueil: vAccueil, sourates: vSourates, fiche: vFiche, recit: vRecit, histoires: vHistoires, histoire: vHistoire, parents: vParents };
+const ONGLET = { s114: 'accueil', prophete: 'sira', noms: 'accueil', arabe: 'accueil', bienvenue: 'accueil', salat: 'accueil', tuhfa: 'sourates', tchap: 'sourates', priere: 'accueil', regle: 'accueil', bases: 'accueil', tajwid: 'sourates', lecon: 'sourates', douas: 'douas', hadiths: 'hadiths', sira: 'sira', chap: 'sira', quiz: 'sira', accueil: 'accueil', sourates: 'sourates', fiche: 'sourates', recit: 'sourates', histoires: 'sira', histoire: 'sira', parents: 'parents' };
 
 // Enregistrements audio, gardés dans le navigateur de l'appareil (IndexedDB)
 let dbp = null;
@@ -2097,11 +2132,12 @@ document.addEventListener('click', (e) => {
     if (b.dataset.h) extra.h = b.dataset.h;
     if (b.dataset.c) extra.c = +b.dataset.c;
     if (b.dataset.l) extra.l = +b.dataset.l;
-    if (b.dataset.go === 'quiz') { extra.qi = 0; extra.rep = null; extra.score = 0; extra.qt = b.dataset.qt || 's'; if (extra.qt === 'n') extra.qz = quizNoms(+b.dataset.l); if (extra.qt === 'a') extra.qz = quizArabe(b.dataset.h); }
+    if (b.dataset.go === 'quiz') { extra.qi = 0; extra.rep = null; extra.score = 0; extra.qt = b.dataset.qt || 's'; if (extra.qt === 'n') extra.qz = quizNoms(+b.dataset.l); if (extra.qt === 'sn') extra.qz = quizS114(+b.dataset.l); if (extra.qt === 'a') extra.qz = quizArabe(b.dataset.h); }
     if (b.dataset.go === 'recit') { extra.note = 0; extra.fini = false; extra.cache = true; extra.vus = []; }
     if (b.dataset.go === 'sourates' && etat.n) extra.juz = sour(etat.n)?.juz || etat.juz;
     aller(b.dataset.go, extra);
   } else if (b.dataset.lireTxt != null) { if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; } parler(b.dataset.lireTxt.replace(/ﷺ/g, '').replace(/\(([^)]*)\)/g, ''), 'fr'); }
+  else if (b.dataset.lieus) { lieuS = b.dataset.lieus; rendre(); }
   else if (b.dataset.ongp) { ongletP = b.dataset.ongp; rendre(); }
   else if (b.dataset.onga) { ongletA = b.dataset.onga; rendre(); }
   else if (b.dataset.al) { etat.al = +b.dataset.al; parler(ALPHABET[etat.al][1], 'ar'); const y = window.scrollY; rendre(); window.scrollTo(0, y); }
@@ -2140,6 +2176,7 @@ document.addEventListener('click', (e) => {
     const qz = quizInfo();
     if (etat.qi >= qz.q.length && etat.score >= Math.ceil(qz.q.length * 2 / 3)) {
       if (etat.qt === 'h') { data.quizH[etat.h] = Math.max(data.quizH[etat.h] ?? 0, etat.score); noter('q', 'Quiz réussi : ' + qz.titre); }
+      else if (etat.qt === 'sn') { data.quizSN = data.quizSN || {}; data.quizSN[etat.l] = Math.max(data.quizSN[etat.l] ?? 0, etat.score); noter('q', 'Quiz réussi : noms des ' + qz.titre.toLowerCase()); }
       else if (etat.qt === 'n') { data.quizN = data.quizN || {}; data.quizN[etat.l] = Math.max(data.quizN[etat.l] ?? 0, etat.score); noter('q', 'Quiz réussi : ' + qz.titre); }
       else if (etat.qt === 'a') { data.quizA = data.quizA || {}; data.quizA[etat.h] = Math.max(data.quizA[etat.h] ?? 0, etat.score); noter('q', 'Quiz d\'arabe réussi : ' + qz.titre); }
       else if (etat.qt === 'p') { data.quizP = data.quizP || {}; data.quizP[etat.l] = Math.max(data.quizP[etat.l] ?? 0, etat.score); noter('q', 'Quiz de la prière réussi : ' + qz.titre); }
@@ -2185,7 +2222,7 @@ document.addEventListener('click', (e) => {
   else if (b.hasAttribute('data-reset')) {
     document.getElementById('confirm').innerHTML = '<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;font-weight:700">Effacer toutes les étoiles ?</span><button class="big" data-reset-ok style="height:48px">Oui, effacer</button><button class="big alt" data-reset-non style="height:48px">Annuler</button></div>';
   }
-  else if (b.hasAttribute('data-reset-ok')) { data = { ...data, notes: {}, lues: [], histo: [], sira: {}, hadiths: [], quizH: {}, quizT: {}, quizP: {}, quizN: {}, quizA: {}, revise: {}, salat: {}, journal: [] }; sauver(); rendre(); }
+  else if (b.hasAttribute('data-reset-ok')) { data = { ...data, notes: {}, lues: [], histo: [], sira: {}, hadiths: [], quizH: {}, quizT: {}, quizP: {}, quizN: {}, quizA: {}, quizSN: {}, revise: {}, salat: {}, journal: [] }; sauver(); rendre(); }
   else if (b.dataset.profil) { changerProfil(+b.dataset.profil); rendre(); }
   else if (b.dataset.fixe) { profils.fixe = b.dataset.fixe === '1'; sauver(); const y = window.scrollY; rendre(); window.scrollTo(0, y); toast(profils.fixe ? 'Cet appareil est maintenant réservé à ' + (data.prenom || 'cet enfant') + '.' : 'Cet appareil est de nouveau partagé.'); }
   else if (b.hasAttribute('data-bienvenue')) { const v = (document.getElementById('bprenom').value || '').trim(); if (!v) { document.getElementById('bmsg').textContent = 'Écris ton prénom pour commencer.'; return; } data.prenom = v; profils.fixe = true; profils.vu = true; sauver(); aller('accueil'); toast('As-salâmu ‘alaykum ' + v + ' !'); }
